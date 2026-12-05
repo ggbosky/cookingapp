@@ -91,7 +91,7 @@ export default function Dashboard() {
           <div className="eyebrow mb-3">{fmtDate(now, 'EEEE, d MMMM yyyy')}</div>
           <h1 className="display text-[46px] leading-[1.02] text-ink md:text-[60px]">
             {hello}{profile.name ? `, ${profile.name}` : ''}.<br />
-            <span className="italic text-muted">{tagline}</span>
+            <span className="text-muted">{tagline}</span>
           </h1>
         </div>
         <div className="flex items-center gap-2">

@@ -34,7 +34,7 @@ export function BatchPlanner() {
     })
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[340px_minmax(0,1fr)]">
+    <div className="grid gap-8 xl:grid-cols-[340px_minmax(0,1fr)]">
       <div className="space-y-4">
         <Card>
           <div className="mb-3 flex items-center justify-between"><span className="eyebrow">Recipes for the day</span><Button size="xs" icon={<Plus />} onClick={() => setPick(true)}>Choose</Button></div>

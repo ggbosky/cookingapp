@@ -147,7 +147,7 @@ export function CoverCreator({ reel, defaultAssetId }: { reel?: ReelProject; def
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="flex flex-col items-center">
         <Segmented className="mb-4" value={mode} onChange={setMode} options={[{ value: 'reel', label: 'Reel 9:16' }, { value: 'grid', label: 'Profile grid preview' }]} />
         {mode === 'reel' ? (

@@ -40,7 +40,7 @@ export function CaptionPanel({ reel, recipe }: { reel?: ReelProject; recipe?: Re
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+    <div className="grid gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
       <Card className="h-fit space-y-4">
         <Field label="Language"><Segmented value={opts.language} onChange={(v) => set('language', v)} options={[{ value: 'en', label: 'English' }, { value: 'cs', label: 'Čeština' }]} /></Field>
         <Field label="Tone"><Select value={opts.tone} onChange={(e) => set('tone', e.target.value as CaptionOptions['tone'])} options={['warm', 'playful', 'elegant', 'minimal', 'educational'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} /></Field>

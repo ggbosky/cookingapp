@@ -44,7 +44,7 @@ export function OverviewTab({ reel, recipe, shots }: { reel: ReelProject; recipe
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="min-w-0 space-y-6">
         <Card className="p-6">
           <div className="mb-3 flex items-center justify-between gap-2">
@@ -340,7 +340,7 @@ export function PublishTab({ reel, recipe, shots }: { reel: ReelProject; recipe?
     toast.success('Marked as published', 'Log the results in Analytics after a few days.')
   }
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_380px]">
       <div className="space-y-6">
         <Card>
           <div className="eyebrow mb-3">Checklist</div>

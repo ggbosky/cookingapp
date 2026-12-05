@@ -4,14 +4,14 @@ import { cn } from '@/lib/utils'
 
 export function PageHeader({ eyebrow, title, description, actions, className, children }: { eyebrow?: ReactNode; title: ReactNode; description?: ReactNode; actions?: ReactNode; className?: string; children?: ReactNode }) {
   return (
-    <header className={cn('mb-7 flex flex-col gap-4 md:flex-row md:items-end md:justify-between', className)}>
+    <header className={cn('mb-7 flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between', className)}>
       <div className="min-w-0">
         {eyebrow && <div className="eyebrow mb-2">{eyebrow}</div>}
-        <h1 className="display text-[40px] text-ink md:text-[46px]">{title}</h1>
+        <h1 className="display text-[34px] text-ink sm:text-[40px] md:text-[46px]">{title}</h1>
         {description && <p className="mt-2 max-w-[640px] text-[14px] leading-relaxed text-muted">{description}</p>}
         {children}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 xl:shrink-0 xl:justify-end">{actions}</div>}
     </header>
   )
 }

@@ -66,12 +66,12 @@ export default function CookingMode() {
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
-      <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-3 md:px-8">
+      <header className="flex items-center justify-between gap-2 border-b border-line px-3 py-3 sm:gap-3 sm:px-5 md:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <IconButton label="Exit cooking mode" onClick={() => nav(-1)}><X /></IconButton>
           <div className="min-w-0">
             <div className="eyebrow">Cooking assistant</div>
-            <div className="truncate font-display text-[22px] leading-tight">{recipe.title}</div>
+            <div className="truncate font-display text-[19px] leading-tight sm:text-[22px]">{recipe.title}</div>
           </div>
         </div>
         <div className="flex items-center gap-1.5">
@@ -80,8 +80,8 @@ export default function CookingMode() {
             <span className="num px-1 font-meta text-[12.5px] font-semibold">{servings ?? recipe.servings} servings</span>
             <IconButton size="xs" label="More servings" onClick={() => setServings((servings ?? recipe.servings) + 1)}><Plus /></IconButton>
           </div>
-          {wake.supported && <Badge tone={wake.active ? 'sage' : 'outline'} icon={<Sun />} title="Screen stays on while cooking">{wake.active ? 'Screen on' : 'Screen lock'}</Badge>}
-          <Button size="sm" icon={<ListChecks />} onClick={() => setShowIng(true)}>Ingredients</Button>
+          {wake.supported && <span className="hidden sm:inline-flex"><Badge tone={wake.active ? 'sage' : 'outline'} icon={<Sun />} title="Screen stays on while cooking">{wake.active ? 'Screen on' : 'Screen lock'}</Badge></span>}
+          <Button size="sm" icon={<ListChecks />} onClick={() => setShowIng(true)} aria-label="Ingredients"><span className="hidden sm:inline">Ingredients</span></Button>
           {fs.supported && <IconButton label={fs.on ? 'Exit fullscreen' : 'Fullscreen'} onClick={fs.toggle}>{fs.on ? <Minimize /> : <Expand />}</IconButton>}
         </div>
       </header>

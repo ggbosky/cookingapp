@@ -80,7 +80,7 @@ function Generate() {
     })
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[400px_minmax(0,1fr)]">
+    <div className="grid gap-8 xl:grid-cols-[400px_minmax(0,1fr)]">
       <Card className="h-fit space-y-4">
         <div className="flex items-center justify-between">
           <div className="eyebrow">Brief</div>
@@ -204,7 +204,7 @@ function Import() {
     })
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_420px]">
       <div className="min-w-0 space-y-4">
         <Segmented value={mode} onChange={setMode} options={[{ value: 'text', label: 'Paste text / note', icon: <FileText className="size-3.5" /> }, { value: 'photo', label: 'From a photo', icon: <ImagePlus className="size-3.5" /> }, { value: 'manual', label: 'Write manually', icon: <Plus className="size-3.5" /> }]} />
         {mode === 'manual' ? (
@@ -288,7 +288,7 @@ function Costs() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
       <div className="min-w-0 space-y-8">
         <Section title="Recipe costs" description="Ingredient cost uses per-ingredient prices first, then your price book." actions={<Button size="sm" onClick={() => setPick(true)}>Calculate one recipe</Button>}>
           {rows.length === 0 ? <EmptyState compact title="No recipes yet" /> : (

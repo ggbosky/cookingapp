@@ -104,10 +104,10 @@ export default function FilmingMode() {
   const finishedCount = shots.filter((s) => s.status === 'done').length
   return (
     <div className="flex min-h-screen flex-col bg-[#1c1b17] text-paper select-none">
-      <header className="flex items-center justify-between gap-3 px-5 py-3 md:px-8">
+      <header className="flex items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-5 md:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <button onClick={() => nav(`/reels/${reel.id}?tab=shotlist`)} className="rounded-full p-2 text-paper/60 hover:bg-white/10 hover:text-paper" aria-label="Exit filming mode"><X className="size-5" /></button>
-          <div className="min-w-0"><div className="font-meta text-[10.5px] font-bold tracking-[0.14em] text-paper/45 uppercase">Filming mode</div><div className="truncate font-display text-[22px]">{reel.title}</div></div>
+          <div className="min-w-0"><div className="font-meta text-[10.5px] font-bold tracking-[0.14em] text-paper/45 uppercase">Filming mode</div><div className="truncate font-display text-[19px] sm:text-[22px]">{reel.title}</div></div>
         </div>
         <div className="flex items-center gap-2">
           {wake.active && <span className="hidden items-center gap-1 font-meta text-[11px] text-paper/50 md:flex"><Sun className="size-3" />screen on</span>}
@@ -115,7 +115,8 @@ export default function FilmingMode() {
             <span className="num font-meta text-[18px] font-bold tabular-nums">{duration(elapsed)}</span>
             <button onClick={() => setRunning((r) => !r)} className="rounded-full p-1.5 hover:bg-white/10" aria-label={running ? 'Pause session timer' : 'Resume session timer'}>{running ? <Pause className="size-4" /> : <Play className="size-4" />}</button>
           </div>
-          <Segmented size="sm" value={order} onChange={setOrder} options={[{ value: 'filming', label: 'Filming order' }, { value: 'final', label: 'Final order' }]} className="hidden !bg-white/10 md:flex [&_button]:!text-paper/70 [&_[aria-selected=true]]:!text-ink" />
+          <button onClick={() => setOrder(order === 'filming' ? 'final' : 'filming')} className="rounded-full bg-white/10 px-3 py-1.5 font-meta text-[11px] font-semibold text-paper/80 md:hidden" aria-label="Switch shot order">{order === 'filming' ? 'Filming order' : 'Final order'}</button>
+          <div className="hidden md:block"><Segmented size="sm" value={order} onChange={setOrder} options={[{ value: 'filming', label: 'Filming order' }, { value: 'final', label: 'Final order' }]} className="!bg-white/10 [&_button]:!text-paper/70 [&_[aria-selected=true]]:!text-ink" /></div>
           {fs.supported && <button onClick={fs.toggle} className="rounded-full p-2 text-paper/70 hover:bg-white/10" aria-label="Toggle fullscreen">{fs.on ? <Minimize className="size-5" /> : <Expand className="size-5" />}</button>}
         </div>
       </header>

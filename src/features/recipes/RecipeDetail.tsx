@@ -76,7 +76,7 @@ function Detail({ r }: { r: Recipe }) {
 
   return (
     <PageContainer wide>
-      <div className="no-print mb-5 flex items-center justify-between">
+      <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
         <Link to="/recipes" className="inline-flex items-center gap-1.5 font-meta text-[12.5px] font-semibold text-muted hover:text-ink"><ArrowLeft className="size-3.5" /> Recipe Library</Link>
         <div className="flex flex-wrap items-center gap-2">
           <Button icon={<ChefHat />} onClick={() => nav(`/cook/${r.id}?servings=${servings}`)}>Cooking mode</Button>
@@ -109,7 +109,7 @@ function Detail({ r }: { r: Recipe }) {
         </div>
       )}
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
           {/* Hero */}
           <div className="grid gap-7 md:grid-cols-[1.1fr_1fr] md:items-end">

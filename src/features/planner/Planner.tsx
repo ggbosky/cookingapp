@@ -109,10 +109,10 @@ function CalendarView() {
             <IconButton label="Previous" onClick={() => move(-1)}><ChevronLeft /></IconButton>
             <Button size="sm" variant="ghost" onClick={() => setCursor(new Date())}>Today</Button>
             <IconButton label="Next" onClick={() => move(1)}><ChevronRight /></IconButton>
-            <h2 className="ml-2 font-display text-[28px]">{view === 'week' ? `Week of ${format(days[0], 'd MMM yyyy')}` : format(cursor, 'MMMM yyyy')}</h2>
+            <h2 className="ml-2 font-display text-[22px] sm:text-[28px]">{view === 'week' ? `Week of ${format(days[0], 'd MMM yyyy')}` : format(cursor, 'MMMM yyyy')}</h2>
           </div>
         )}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
           <Segmented size="sm" value={view} onChange={(v) => saveSettings('prefs', { plannerView: v })} options={[{ value: 'month', label: 'Month' }, { value: 'week', label: 'Week' }, { value: 'agenda', label: 'Agenda' }, { value: 'board', label: 'Board' }]} />
           <Button size="sm" icon={<Plus />} onClick={() => setEditEvent({ date: today, type: 'other', done: false, notes: '' })}>Event</Button>
           <Button size="sm" variant="primary" icon={<Clapperboard />} onClick={() => setNewReelDate(today)}>Plan reel</Button>

@@ -32,7 +32,7 @@ export function Placeholder({ label, className, icon }: { label?: string; classN
   const tone = PLACEHOLDER_TONES[(label ?? '').length % PLACEHOLDER_TONES.length]
   return (
     <div className={cn('grain flex h-full w-full items-center justify-center overflow-hidden', className)} style={{ backgroundColor: tone }} aria-hidden>
-      {icon ?? (label ? <span className="display px-3 text-center text-[clamp(18px,3vw,34px)] text-ink/30 italic">{label.split(' ').slice(0, 3).join(' ')}</span> : <ImageIcon className="size-6 text-ink/20" />)}
+      {icon ?? (label ? <span className="display px-3 text-center text-[clamp(18px,3vw,34px)] text-ink/30">{label.split(' ').slice(0, 3).join(' ')}</span> : <ImageIcon className="size-6 text-ink/20" />)}
     </div>
   )
 }

@@ -47,7 +47,7 @@ export default function MediaKit() {
 
   return (
     <div className="min-h-screen bg-paper-2 print:bg-white">
-      <div className="no-print sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-line bg-paper/90 px-6 py-3 backdrop-blur">
+      <div className="no-print sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-line bg-paper/90 px-4 py-3 sm:px-6 backdrop-blur">
         <Button variant="ghost" icon={<ArrowLeft />} onClick={() => nav('/collaborations')}>Collaborations</Button>
         <span className="font-display text-[20px]">Media kit</span>
         <div className="ml-auto flex items-center gap-3">
@@ -56,28 +56,28 @@ export default function MediaKit() {
           <Button variant="primary" icon={<Printer />} onClick={() => window.print()} disabled={editing}>Print / Save as PDF</Button>
         </div>
       </div>
-      {usesDemo && <p className="no-print mx-auto mt-4 max-w-[860px] rounded-xl bg-honey-light px-4 py-2.5 text-[13px] text-ink-2">These numbers include <b>demo sample data</b>. Untick “Include demo data” before sending this to a brand.</p>}
-      {!profile.name && <p className="no-print mx-auto mt-4 max-w-[860px] rounded-xl bg-white px-4 py-2.5 text-[13px] text-muted">Add your name, handle, bio and contact email in Settings → Profile.</p>}
-      <article className="mx-auto my-8 max-w-[860px] bg-white p-14 shadow-[0_1px_2px_rgba(40,39,32,.06),0_12px_40px_rgba(40,39,32,.06)] print:my-0 print:max-w-none print:p-0 print:shadow-none">
-        <header className="flex items-start gap-8 border-b border-line pb-10">
-          {profile.avatarAssetId && <AssetImage assetId={profile.avatarAssetId} className="size-28 shrink-0 rounded-full" alt={profile.name} />}
+      {usesDemo && <p className="no-print mx-4 mt-4 max-w-[860px] sm:mx-auto rounded-xl bg-honey-light px-4 py-2.5 text-[13px] text-ink-2">These numbers include <b>demo sample data</b>. Untick “Include demo data” before sending this to a brand.</p>}
+      {!profile.name && <p className="no-print mx-4 mt-4 max-w-[860px] sm:mx-auto rounded-xl bg-white px-4 py-2.5 text-[13px] text-muted">Add your name, handle, bio and contact email in Settings → Profile.</p>}
+      <article className="mx-auto my-4 max-w-[860px] bg-white p-6 sm:my-8 sm:p-14 shadow-[0_1px_2px_rgba(40,39,32,.06),0_12px_40px_rgba(40,39,32,.06)] print:my-0 print:max-w-none print:p-0 print:shadow-none">
+        <header className="flex flex-col items-start gap-5 border-b border-line pb-8 sm:flex-row sm:gap-8 sm:pb-10">
+          {profile.avatarAssetId && <AssetImage assetId={profile.avatarAssetId} className="size-20 shrink-0 rounded-full sm:size-28" alt={profile.name} />}
           <div className="flex-1">
             <div className="eyebrow mb-2">Media kit · {fmtDate(new Date(), 'MMMM yyyy')}</div>
-            <h1 className="font-display text-[56px] leading-[0.95]">{profile.name || 'Your name'}</h1>
+            <h1 className="font-display text-[40px] leading-[0.95] sm:text-[56px]">{profile.name || 'Your name'}</h1>
             <div className="mt-2 font-meta text-[13px] text-muted">{[handle, profile.location, profile.contactEmail].filter(Boolean).join('  ·  ')}</div>
-            {editing ? <Input className="mt-4" value={k.headline} onChange={(e) => setDraft({ ...draft, headline: e.target.value })} placeholder="One line about what you create" /> : (k.headline || profile.bio) && <p className="mt-4 font-display text-[22px] leading-snug text-ink-2 italic">{k.headline || profile.bio}</p>}
+            {editing ? <Input className="mt-4" value={k.headline} onChange={(e) => setDraft({ ...draft, headline: e.target.value })} placeholder="One line about what you create" /> : (k.headline || profile.bio) && <p className="mt-4 font-display text-[22px] leading-snug text-ink-2">{k.headline || profile.bio}</p>}
           </div>
         </header>
-        <section className="grid grid-cols-4 gap-6 border-b border-line py-10">
+        <section className="grid grid-cols-2 gap-6 border-b border-line py-8 sm:grid-cols-4 sm:py-10">
           {[
             ['Followers', followers != null ? compact(followers) : '—'],
             ['Avg views / reel', basis.length ? compact(t.views / basis.length) : '—'],
             ['Avg engagement', basis.length ? pct(avg(basis.map(engagementRate))) : '—'],
             ['Avg saves / reel', basis.length ? compact(t.saves / basis.length) : '—'],
-          ].map(([l, v]) => <div key={l}><div className="num font-display text-[40px] leading-none">{v}</div><div className="mt-2 eyebrow">{l}</div></div>)}
-          <p className="col-span-4 font-meta text-[11px] text-faint">Based on {basis.length} reel{basis.length === 1 ? '' : 's'} {basis === recent ? 'from the last 90 days' : 'recorded'} · figures copied from Instagram Insights{usesDemo ? ' · INCLUDES DEMO DATA' : ''}</p>
+          ].map(([l, v]) => <div key={l}><div className="num font-display text-[32px] leading-none sm:text-[40px]">{v}</div><div className="mt-2 eyebrow">{l}</div></div>)}
+          <p className="col-span-2 font-meta sm:col-span-4 text-[11px] text-faint">Based on {basis.length} reel{basis.length === 1 ? '' : 's'} {basis === recent ? 'from the last 90 days' : 'recorded'} · figures copied from Instagram Insights{usesDemo ? ' · INCLUDES DEMO DATA' : ''}</p>
         </section>
-        <section className="grid grid-cols-2 gap-10 border-b border-line py-10">
+        <section className="grid gap-8 border-b border-line py-8 sm:grid-cols-2 sm:gap-10 sm:py-10">
           <div>
             <div className="eyebrow mb-3">What I make</div>
             <p className="text-[14px] text-ink-2">{profile.contentCategories.map(labelize).join(', ') || '—'}</p>
@@ -102,7 +102,7 @@ export default function MediaKit() {
         {showcase.length > 0 && (
           <section className="border-b border-line py-10">
             <div className="eyebrow mb-4">Top reels</div>
-            <div className="grid grid-cols-3 gap-5">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5">
               {showcase.map((r) => {
                 const recipe = recipes.find((x) => x.id === r.recipeId)
                 return (
@@ -116,7 +116,7 @@ export default function MediaKit() {
             </div>
           </section>
         )}
-        <section className="grid grid-cols-2 gap-10 py-10">
+        <section className="grid gap-8 py-8 sm:grid-cols-2 sm:gap-10 sm:py-10">
           <div>
             <div className="eyebrow mb-3">Rates</div>
             {editing ? (

@@ -21,7 +21,7 @@ export function Logo({ collapsed }: { collapsed?: boolean }) {
       {!collapsed && (
         <div className="leading-none">
           <div className="font-meta text-[13px] font-extrabold tracking-[0.22em] text-ink">COOKFLOW</div>
-          <div className="mt-1 font-display text-[13px] tracking-[0.3em] text-muted italic">studio</div>
+          <div className="mt-1 font-meta text-[9.5px] font-semibold uppercase tracking-[0.42em] text-muted">studio</div>
         </div>
       )}
     </div>

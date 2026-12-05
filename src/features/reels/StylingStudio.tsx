@@ -45,7 +45,7 @@ function Styling() {
   useEffect(() => { setAdvice(null); if (recipe) run() }, [recipe?.id, kitchen.length])
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
+    <div className="grid gap-8 xl:grid-cols-[320px_minmax(0,1fr)]">
       <div className="space-y-4">
         <Card>
           <div className="eyebrow mb-2">Recipe</div>

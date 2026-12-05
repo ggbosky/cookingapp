@@ -31,7 +31,7 @@ export default function VideoStudio() {
   return (
     <PageContainer wide>
       <PageHeader eyebrow="Create" title="Video Studio" description="Import footage, review clips, assemble the timeline and export a real 9:16 video — all on this device." />
-      <div className="mb-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mb-8 grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Card>
           <div className="mb-3 flex flex-wrap items-center gap-3"><span className="eyebrow">Import footage</span><Select className="ml-auto w-[240px]" value={target} onChange={(e) => setTarget(e.target.value)} options={[{ value: '', label: 'Not linked to a reel' }, ...reels.map((r) => ({ value: r.id, label: r.title }))]} /></div>
           <FileDrop accept={ACCEPTED_MEDIA} onFiles={upload} disabled={!!importing}>

@@ -252,7 +252,7 @@ function Growth({ includeDemo }: { includeDemo: boolean }) {
     }
   }
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_380px]">
       <div className="space-y-6">
         <Card>
           <div className="mb-4 flex items-center justify-between"><span className="eyebrow">Followers</span>{latest && <span className="num font-display text-[28px]">{formatNumber(latest.followers)}</span>}</div>

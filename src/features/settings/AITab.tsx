@@ -40,7 +40,7 @@ export function AITab() {
       <Card className="flex items-start gap-3">
         <ShieldCheck className="mt-0.5 size-5 shrink-0 text-sage" />
         <div className="text-[13.5px] text-ink-2">
-          <p><b>Cookflow works fully without AI.</b> The built-in <i>Local studio engine</i> creates shotlists, filming orders, hooks, captions, styling notes and recipe drafts with rules and templates — offline, nothing leaves your device. It is labelled “Local engine · not AI” wherever it's used.</p>
+          <p><b>Cookflow works fully without AI.</b> The built-in “Local studio engine” creates shotlists, filming orders, hooks, captions, styling notes and recipe drafts with rules and templates — offline, nothing leaves your device. It is labelled “Local engine · not AI” wherever it's used.</p>
           <p className="mt-2">Optionally connect Claude with your own API key for free-form chat, smarter recipe drafts and photo transcription.</p>
         </div>
       </Card>
@@ -87,7 +87,7 @@ export function AITab() {
                 <div className="eyebrow mb-2">What is sent when you use Claude</div>
                 <ul className="list-disc space-y-1 pl-5 text-[12.5px] text-ink-2">
                   <li>Your request and the relevant recipe or reel.</li>
-                  <li>A short profile summary: categories, style, equipment, favourite/avoided ingredients, recipe and reel titles, and your <i>own</i> recorded results (demo data is never sent).</li>
+                  <li>A short profile summary: categories, style, equipment, favourite/avoided ingredients, recipe and reel titles, and your own recorded results (demo data is never sent).</li>
                   <li>Photos only if allowed above and attached by you.</li>
                 </ul>
                 <p className="mt-2 text-[12px] text-muted">Requests go directly from your browser to Anthropic's API. Cookflow has no server. Anthropic's commercial terms and privacy policy apply.</p>

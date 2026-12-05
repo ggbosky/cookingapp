@@ -229,7 +229,7 @@ export default function Assistant() {
 function Intro({ isAI, external, onPick }: { isAI: boolean; external: boolean; onPick: (t: string) => void }) {
   return (
     <div>
-      <h1 className="display text-[44px] leading-[1.02]">What are we making<br /><span className="italic text-muted">next?</span></h1>
+      <h1 className="display text-[44px] leading-[1.02]">What are we making<br /><span className="text-muted">next?</span></h1>
       <p className="mt-3 max-w-[560px] text-[14px] leading-relaxed text-muted">Ask in English or Czech. Your creative director knows your recipes, reels, plans and kitchen — and turns answers into recipes, reels and planner entries.</p>
       {!isAI && (
         <Card className="mt-5 flex gap-3 bg-paper-2/50">

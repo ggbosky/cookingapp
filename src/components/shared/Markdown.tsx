@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react'
 
-/** Tiny, safe markdown subset: **bold**, _italic_, `code`, lists, paragraphs. No HTML injection. */
+/** Tiny, safe markdown subset: **bold**, _muted_, `code`, lists, paragraphs. No HTML injection. */
 function inline(text: string): ReactNode[] {
   const out: ReactNode[] = []
   const re = /(\*\*[^*]+\*\*|_[^_]+_|\*[^*]+\*|`[^`]+`)/g
@@ -12,7 +12,7 @@ function inline(text: string): ReactNode[] {
     const t = m[0]
     if (t.startsWith('**')) out.push(<strong key={k++} className="font-semibold text-ink">{t.slice(2, -2)}</strong>)
     else if (t.startsWith('`')) out.push(<code key={k++} className="rounded bg-paper-2 px-1 font-mono text-[12px]">{t.slice(1, -1)}</code>)
-    else out.push(<em key={k++} className="text-muted">{t.slice(1, -1)}</em>)
+    else out.push(<span key={k++} className="text-muted">{t.slice(1, -1)}</span>)
     last = m.index + t.length
   }
   if (last < text.length) out.push(text.slice(last))

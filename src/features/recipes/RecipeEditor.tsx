@@ -118,7 +118,7 @@ function Editor({ initial }: { initial?: Recipe }) {
       />
       {errors.title && <p className="mt-1 text-[12px] text-rose">{errors.title}</p>}
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-10">
           <Field label="Short description"><Textarea rows={2} value={r.description} onChange={(e) => set('description', e.target.value)} placeholder="What makes it special — one or two sentences." /></Field>
 
@@ -126,10 +126,10 @@ function Editor({ initial }: { initial?: Recipe }) {
             {r.ingredients.length === 0 && <Card className="text-[13px] text-muted">No ingredients yet — add them one by one or paste a whole list.</Card>}
             <div className="space-y-2">
               {r.ingredients.map((i, idx) => (
-                <div key={i.id} className="surface grid grid-cols-[72px_88px_minmax(0,1fr)_auto] items-start gap-2 p-2.5 md:grid-cols-[72px_88px_minmax(0,1fr)_140px_90px_auto]">
+                <div key={i.id} className="surface grid grid-cols-[72px_88px_minmax(0,1fr)] items-start gap-2 p-2.5 sm:grid-cols-[72px_88px_minmax(0,1fr)_auto] md:grid-cols-[72px_88px_minmax(0,1fr)_140px_90px_auto]">
                   <NumberInput value={i.quantity} onChange={(v) => updIng(idx, { quantity: v })} placeholder="Qty" min={0} step={0.5} />
                   <Input list="units" value={i.unit} onChange={(e) => updIng(idx, { unit: e.target.value })} placeholder="unit" />
-                  <div>
+                  <div className="col-span-3 row-start-2 sm:col-span-1 sm:row-start-auto">
                     <Input value={i.name} invalid={!!errors[`ing${idx}`]} onChange={(e) => updIng(idx, { name: e.target.value })} placeholder="Ingredient" />
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
                       <Input value={i.note ?? ''} onChange={(e) => updIng(idx, { note: e.target.value || undefined })} placeholder="note (e.g. room temperature)" className="h-8 text-[12px]" />
@@ -141,7 +141,7 @@ function Editor({ initial }: { initial?: Recipe }) {
                     <Select className="mt-1.5 h-8 text-[12px]" value={i.category ?? categorizeIngredient(i.name)} onChange={(e) => updIng(idx, { category: e.target.value as Ingredient['category'] })} options={SHOPPING_CATEGORIES.map((c) => ({ value: c, label: labelize(c) }))} />
                   </div>
                   <div className="hidden md:block"><NumberInput value={i.cost ?? null} onChange={(v) => updIng(idx, { cost: v ?? undefined })} placeholder="cost" suffix={profile.currency} min={0} /></div>
-                  <div className="flex gap-0.5">
+                  <div className="col-start-3 row-start-1 flex gap-0.5 justify-self-end sm:col-start-auto sm:row-start-auto sm:justify-self-auto">
                     <IconButton size="xs" variant="ghost" label="Move up" disabled={idx === 0} onClick={() => set('ingredients', moveItem(r.ingredients, idx, idx - 1))}><ArrowUp /></IconButton>
                     <IconButton size="xs" variant="ghost" label="Move down" disabled={idx === r.ingredients.length - 1} onClick={() => set('ingredients', moveItem(r.ingredients, idx, idx + 1))}><ArrowDown /></IconButton>
                     <IconButton size="xs" variant="ghost" label="Remove" onClick={() => set('ingredients', r.ingredients.filter((_, j) => j !== idx))}><Trash2 /></IconButton>

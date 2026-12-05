@@ -176,32 +176,61 @@ export function Menu({ trigger, items, align = 'right', className }: { trigger: 
 
 export function Popover({ trigger, children, align = 'right', width = 320 }: { trigger: (props: { onClick: () => void; 'aria-expanded': boolean }) => ReactNode; children: (close: () => void) => ReactNode; align?: 'left' | 'right'; width?: number }) {
   const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
+  const anchor = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState<{ top: number; left: number; width: number; maxHeight: number } | null>(null)
   useEffect(() => {
     if (!open) return
-    const h = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false)
+    // Fixed position from the trigger, clamped so the panel always stays inside the viewport.
+    const place = () => {
+      const r = anchor.current?.getBoundingClientRect()
+      if (!r) return
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      const w = Math.min(width, vw - 16)
+      const preferred = align === 'right' ? r.right - w : r.left
+      const left = Math.max(8, Math.min(preferred, vw - w - 8))
+      const top = Math.min(r.bottom + 8, vh - 120)
+      setPos({ top, left, width: w, maxHeight: vh - top - 8 })
     }
+    place()
+    const h = (e: MouseEvent) => {
+      const t = e.target as Node
+      if (!anchor.current?.contains(t) && !panel.current?.contains(t)) setOpen(false)
+    }
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
     document.addEventListener('mousedown', h)
-    return () => document.removeEventListener('mousedown', h)
-  }, [open])
+    document.addEventListener('keydown', esc)
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, true)
+    return () => {
+      document.removeEventListener('mousedown', h)
+      document.removeEventListener('keydown', esc)
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place, true)
+    }
+  }, [open, align, width])
   return (
-    <div ref={ref} className="relative inline-flex">
+    <div ref={anchor} className="relative inline-flex">
       {trigger({ onClick: () => setOpen((o) => !o), 'aria-expanded': open })}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            className={cn('absolute top-full z-[60] mt-2 overflow-hidden rounded-[14px] border border-line bg-white shadow-[var(--shadow-lift)]', align === 'right' ? 'right-0' : 'left-0')}
-            style={{ width }}
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.14 }}
-          >
-            {children(() => setOpen(false))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {createPortal(
+        <AnimatePresence>
+          {open && pos && (
+            <motion.div
+              ref={panel}
+              className="fixed z-[90] overflow-auto overscroll-contain rounded-[14px] border border-line bg-white shadow-[var(--shadow-lift)]"
+              style={{ top: pos.top, left: pos.left, width: pos.width, maxHeight: pos.maxHeight }}
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.14 }}
+            >
+              {children(() => setOpen(false))}
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </div>
   )
 }
