@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { uid } from '@/lib/utils'
+import { t } from '@/i18n'
 
 export type ToastTone = 'success' | 'error' | 'info' | 'warning'
 export interface Toast { id: string; title: string; description?: string; tone: ToastTone; action?: { label: string; onClick: () => void } }
@@ -19,7 +20,7 @@ interface UIState {
   paletteOpen: boolean
   mobileNavOpen: boolean
   shortcutsOpen: boolean
-  pushToast: (t: Omit<Toast, 'id'>) => void
+  pushToast: (tt: Omit<Toast, 'id'>) => void
   dismissToast: (id: string) => void
   setPalette: (open: boolean) => void
   setMobileNav: (open: boolean) => void
@@ -66,7 +67,7 @@ export function confirmDialog(opts: Omit<ConfirmRequest, 'id' | 'resolve'>): Pro
 }
 
 /** Wraps an async action with error → toast handling. */
-export async function attempt<T>(fn: () => Promise<T>, errorTitle = 'Something went wrong'): Promise<T | undefined> {
+export async function attempt<T>(fn: () => Promise<T>, errorTitle = t('Something went wrong')): Promise<T | undefined> {
   try {
     return await fn()
   } catch (e) {

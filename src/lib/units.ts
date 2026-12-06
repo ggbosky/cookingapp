@@ -1,5 +1,6 @@
 /** Unit normalisation, conversion and quantity formatting. */
 import { round } from './utils'
+import { lang } from '@/i18n'
 
 type Dim = 'mass' | 'volume' | 'count' | 'other'
 interface UnitDef { canonical: string; dim: Dim; factor: number }
@@ -91,26 +92,46 @@ export function formatQty(q: number | null | undefined, unit?: string) {
   return String(round(q, 2))
 }
 
+const UNIT_CS: Record<string, [string, string, string]> = {
+  tsp: ['lžička', 'lžičky', 'lžiček'],
+  tbsp: ['lžíce', 'lžíce', 'lžic'],
+  cup: ['hrnek', 'hrnky', 'hrnků'],
+  clove: ['stroužek', 'stroužky', 'stroužků'],
+  pinch: ['špetka', 'špetky', 'špetek'],
+  bunch: ['svazek', 'svazky', 'svazků'],
+  can: ['plechovka', 'plechovky', 'plechovek'],
+  pack: ['balení', 'balení', 'balení'],
+}
+
+/** Display name of a unit in the interface language (Czech forms depend on the amount). */
+export function unitName(unit: string, q: number | null = 1) {
+  if (lang !== 'cs') return unit
+  const forms = UNIT_CS[unitInfo(unit).canonical] ?? UNIT_CS[unit]
+  if (!forms) return unit
+  const a = Math.abs(q ?? 1)
+  return a === 1 ? forms[0] : !Number.isInteger(a) || (a >= 2 && a <= 4) ? forms[1] : forms[2]
+}
+
 export function formatIngredientAmount(q: number | null | undefined, unit: string, system: 'metric' | 'us' = 'metric') {
-  if (q == null) return unit && unit !== 'pc' ? unit : ''
+  if (q == null) return unit && unit !== 'pc' ? unitName(unit) : ''
   const c = convertForDisplay(q, unit, system)
-  const unitLabel = c.unit === 'pc' ? '' : c.unit
+  const unitLabel = c.unit === 'pc' ? '' : unitName(c.unit, c.q)
   return `${formatQty(c.q, c.unit)}${unitLabel ? ' ' + unitLabel : ''}`
 }
 
 /** Parses "1 1/2", "½", "1,5", "2-3" → number */
 export function parseQuantity(s: string): number | null {
-  const t = s.trim().replace(',', '.')
-  if (!t) return null
+  const tt = s.trim().replace(',', '.')
+  if (!tt) return null
   const uni: Record<string, number> = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 }
-  let m = t.match(/^(\d+)?\s*([¼½¾⅓⅔⅛])$/)
+  let m = tt.match(/^(\d+)?\s*([¼½¾⅓⅔⅛])$/)
   if (m) return (m[1] ? Number(m[1]) : 0) + uni[m[2]]
-  m = t.match(/^(\d+)\s+(\d+)\/(\d+)$/)
+  m = tt.match(/^(\d+)\s+(\d+)\/(\d+)$/)
   if (m) return Number(m[1]) + Number(m[2]) / Number(m[3])
-  m = t.match(/^(\d+)\/(\d+)$/)
+  m = tt.match(/^(\d+)\/(\d+)$/)
   if (m) return Number(m[1]) / Number(m[2])
-  m = t.match(/^(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)$/)
+  m = tt.match(/^(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)$/)
   if (m) return (Number(m[1]) + Number(m[2])) / 2
-  const n = Number(t)
+  const n = Number(tt)
   return Number.isFinite(n) ? n : null
 }

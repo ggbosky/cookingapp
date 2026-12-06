@@ -14,6 +14,7 @@ import { setupChanges, shotlistStats, sortFilming } from '@/lib/filming'
 import { useUI } from '@/stores/ui'
 import type { ReelProject } from '@/data/schema'
 import { STATUS_TONE } from '@/features/reels/status'
+import { t, tn, tr } from '@/i18n'
 
 export default function Dashboard() {
   const nav = useNavigate()
@@ -40,28 +41,28 @@ export default function Dashboard() {
     const cutoff = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)
     return perf.filter((p) => p.publishedAt >= cutoff)
   }, [perf])
-  const t = totals(last30)
+  const tt = totals(last30)
   const perfIsDemo = last30.length > 0 && last30.every((p) => p.isDemo)
 
   const recs = useMemo(() => {
     const out: Array<{ text: string; to: string; cta: string }> = []
     const unfilmed = recipes.filter((r) => (r.status === 'ready' || r.status === 'testing') && !reels.some((x) => x.recipeId === r.id))
-    if (unfilmed.length) out.push({ text: `${unfilmed.length} ready recipe${unfilmed.length > 1 ? 's have' : ' has'} no Reel yet — “${unfilmed[0].title}” is a good next one.`, to: `/recipes/${unfilmed[0].id}`, cta: 'Plan a Reel' })
+    if (unfilmed.length) out.push({ text: tn(unfilmed.length, '{n} ready recipe has no Reel yet — “{title}” is a good next one.', '{n} ready recipes have no Reel yet — “{title}” is a good next one.', { title: unfilmed[0].title }), to: `/recipes/${unfilmed[0].id}`, cta: t('Plan a Reel') })
     const retakes = shots.filter((s) => s.status === 'retake')
-    if (retakes.length) out.push({ text: `${retakes.length} shot${retakes.length > 1 ? 's are' : ' is'} marked for retake. Batch them with your next filming session.`, to: `/reels/${retakes[0].reelId}?tab=shotlist`, cta: 'Review shots' })
+    if (retakes.length) out.push({ text: tn(retakes.length, '{n} shot is marked for retake. Batch them with your next filming session.', '{n} shots are marked for retake. Batch them with your next filming session.'), to: `/reels/${retakes[0].reelId}?tab=shotlist`, cta: t('Review shots') })
     if (filmingToday.length === 0 && nextFilming) {
       const own = shots.filter((s) => s.reelId === nextFilming.id)
       const st = shotlistStats(own)
       const changes = setupChanges(sortFilming(own))
-      out.push({ text: `Next filming: ${nextFilming.title} (${relDay(nextFilming.filmingDate)}). Shotlist has ${st.total} shots${changes ? `, ${changes} setup changes in filming order` : ''}.`, to: `/reels/${nextFilming.id}?tab=shotlist`, cta: 'Prepare' })
+      out.push({ text: t('Next filming: {title} ({day}).', { title: nextFilming.title, day: relDay(nextFilming.filmingDate) }) + ' ' + tn(st.total, 'Shotlist has {n} shot.', 'Shotlist has {n} shots.') + (changes ? ' ' + tn(changes, '{n} setup change in filming order.', '{n} setup changes in filming order.') : ''), to: `/reels/${nextFilming.id}?tab=shotlist`, cta: t('Prepare') })
     }
     if (perf.length >= 4) {
       const byHook: Record<string, number[]> = {}
       perf.forEach((p) => p.hookType && (byHook[p.hookType] ||= []).push(p.saves / Math.max(1, p.reach)))
       const best = Object.entries(byHook).filter(([, v]) => v.length >= 2).map(([k, v]) => [k, v.reduce((a, b) => a + b, 0) / v.length] as const).sort((a, b) => b[1] - a[1])[0]
-      if (best) out.push({ text: `In your records, “${labelize(best[0])}” hooks have the highest save rate (${pct(best[1])}). Worth trying on your next Reel.`, to: '/analytics', cta: 'See analytics' })
+      if (best) out.push({ text: t('In your records, “{hook}” hooks have the highest save rate ({rate}). Worth trying on your next Reel.', { hook: labelize(best[0]), rate: pct(best[1]) }), to: '/analytics', cta: t('See analytics') })
     }
-    if (!reels.some((r) => r.status !== 'published' && r.publishDate && daysUntil(r.publishDate) >= 0 && daysUntil(r.publishDate) <= 7)) out.push({ text: 'Nothing is scheduled to publish in the next 7 days.', to: '/planner', cta: 'Open planner' })
+    if (!reels.some((r) => r.status !== 'published' && r.publishDate && daysUntil(r.publishDate) >= 0 && daysUntil(r.publishDate) <= 7)) out.push({ text: t('Nothing is scheduled to publish in the next 7 days.'), to: '/planner', cta: t('Open planner') })
     return out.slice(0, 4)
   }, [recipes, reels, shots, perf, filmingToday.length, nextFilming])
 
@@ -74,14 +75,14 @@ export default function Dashboard() {
   }, [recipes, reels])
 
   const hello = greeting(now)
-  const tagline = filmingToday.length ? 'Your kitchen is your studio.' : 'Let’s create something delicious.'
+  const tagline = filmingToday.length ? t('Your kitchen is your studio.') : t('Let’s create something delicious.')
 
   const quick = [
-    { label: 'New Recipe', icon: BookOpen, to: '/recipes/new' },
-    { label: 'Create Reel', icon: Clapperboard, to: '/reels?new=1' },
-    { label: 'Generate Ideas', icon: Sparkles, to: '/assistant' },
-    { label: 'Start Filming', icon: Camera, to: nextFilming ? `/filming/${nextFilming.id}` : filmingToday[0] ? `/filming/${filmingToday[0].id}` : '/reels' },
-    { label: 'Add Inspiration', icon: Lightbulb, to: '/inspiration?new=1' },
+    { label: t('New Recipe'), icon: BookOpen, to: '/recipes/new' },
+    { label: t('Create Reel'), icon: Clapperboard, to: '/reels?new=1' },
+    { label: t('Generate Ideas'), icon: Sparkles, to: '/assistant' },
+    { label: t('Start Filming'), icon: Camera, to: nextFilming ? `/filming/${nextFilming.id}` : filmingToday[0] ? `/filming/${filmingToday[0].id}` : '/reels' },
+    { label: t('Add Inspiration'), icon: Lightbulb, to: '/inspiration?new=1' },
   ]
 
   return (
@@ -96,9 +97,9 @@ export default function Dashboard() {
         </div>
         <div className="flex items-center gap-2">
           <button onClick={() => setPalette(true)} className="flex h-10 w-[260px] items-center gap-2 rounded-full border border-line bg-white px-4 text-[13px] text-muted transition-colors hover:border-line-strong">
-            <Search className="size-4" /> <span className="flex-1 text-left">Search recipes, reels…</span> <Kbd>⌘K</Kbd>
+            <Search className="size-4" /> <span className="flex-1 text-left">{t('Search recipes, reels…')}</span> <Kbd>⌘K</Kbd>
           </button>
-          <Link to="/settings" className="relative flex size-10 items-center justify-center rounded-full border border-line bg-white text-ink-2 hover:border-line-strong" aria-label={`${notifications.length} notifications`} title="Notifications are listed below">
+          <Link to="/settings" className="relative flex size-10 items-center justify-center rounded-full border border-line bg-white text-ink-2 hover:border-line-strong" aria-label={`${notifications.length} notifications`} title={t('Notifications are listed below')}>
             <Bell className="size-4" />
             {notifications.length > 0 && <span className="absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-clay font-meta text-[9.5px] font-bold text-white">{notifications.length}</span>}
           </Link>
@@ -116,19 +117,19 @@ export default function Dashboard() {
 
       <div className="grid gap-8 lg:grid-cols-[1.45fr_1fr]">
         <div className="space-y-8">
-          <Section title="Today" eyebrow="Overview" actions={<Link to="/planner" className="link font-meta text-[12px]">Planner</Link>}>
+          <Section title={t('Today')} eyebrow={t('Overview')} actions={<Link to="/planner" className="link font-meta text-[12px]">{t('Planner')}</Link>}>
             <div className="grid gap-3 sm:grid-cols-2">
-              <TodayCard icon={<Camera />} label="Filming" empty="Nothing to film today" to={filmingToday[0] ? `/reels/${filmingToday[0].id}` : nextFilming ? `/reels/${nextFilming.id}` : '/reels'}>
-                {filmingToday.length ? filmingToday.map((r) => r.title).join(', ') : nextFilming ? <span className="text-muted">Next: <span className="text-ink">{nextFilming.title}</span> · {relDay(nextFilming.filmingDate)}</span> : null}
+              <TodayCard icon={<Camera />} label={t('Filming')} empty={t('Nothing to film today')} to={filmingToday[0] ? `/reels/${filmingToday[0].id}` : nextFilming ? `/reels/${nextFilming.id}` : '/reels'}>
+                {filmingToday.length ? filmingToday.map((r) => r.title).join(', ') : nextFilming ? <span className="text-muted">{t('Next:')}{' '}<span className="text-ink">{nextFilming.title}</span> · {relDay(nextFilming.filmingDate)}</span> : null}
               </TodayCard>
-              <TodayCard icon={<Video />} label="To edit" empty="No videos waiting" to={toEdit[0] ? `/reels/${toEdit[0].id}?tab=footage` : '/video'}>
+              <TodayCard icon={<Video />} label={t('To edit')} empty={t('No videos waiting')} to={toEdit[0] ? `/reels/${toEdit[0].id}?tab=footage` : '/video'}>
                 {toEdit.length ? `${toEdit.length} · ${toEdit.map((r) => r.title).join(', ')}` : null}
               </TodayCard>
-              <TodayCard icon={<CalendarDays />} label="Publishing this week" empty="Nothing scheduled" to="/planner">
+              <TodayCard icon={<CalendarDays />} label={t('Publishing this week')} empty={t('Nothing scheduled')} to="/planner">
                 {toPublish.length ? toPublish.map((r) => `${r.title} (${relDay(r.publishDate)})`).join(' · ') : null}
               </TodayCard>
-              <TodayCard icon={<ShoppingBasket />} label="Shopping list" empty="Nothing to buy" to="/shopping">
-                {openShopping.length ? `${openShopping.length} item${openShopping.length > 1 ? 's' : ''} to buy` : null}
+              <TodayCard icon={<ShoppingBasket />} label={t('Shopping list')} empty={t('Nothing to buy')} to="/shopping">
+                {openShopping.length ? tn(openShopping.length, '{n} item to buy', '{n} items to buy') : null}
               </TodayCard>
             </div>
             {(todaysEvents.length > 0 || notifications.length > 0) && (
@@ -148,16 +149,16 @@ export default function Dashboard() {
             )}
           </Section>
 
-          <Section title="Recent projects" actions={<Link to="/recipes" className="link font-meta text-[12px]">All recipes</Link>}>
+          <Section title={t('Recent projects')} actions={<Link to="/recipes" className="link font-meta text-[12px]">{t('All recipes')}</Link>}>
             {recent.length === 0 ? (
-              <EmptyState compact icon={<BookOpen />} title="Your studio is empty" description="Start with a recipe — everything else (reels, shotlists, shopping) builds on it." action={<Button variant="primary" icon={<Plus />} onClick={() => nav('/recipes/new')}>New recipe</Button>} />
+              <EmptyState compact icon={<BookOpen />} title={t('Your studio is empty')} description={t('Start with a recipe — everything else (reels, shotlists, shopping) builds on it.')} action={<Button variant="primary" icon={<Plus />} onClick={() => nav('/recipes/new')}>{t('New recipe')}</Button>} />
             ) : (
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                 {recent.map((r) => (
                   <Link key={r.kind + r.id} to={r.to} className="group">
                     <div className="relative overflow-hidden rounded-[14px]">
                       <RecipeCover recipe={{ title: r.title, coverAssetId: r.coverAssetId }} className="aspect-[4/3] transition-transform duration-500 group-hover:scale-[1.03]" rounded={false} />
-                      <div className="absolute top-2 left-2 flex gap-1"><Badge tone="ink">{r.kind}</Badge>{r.isDemo && <DemoBadge />}</div>
+                      <div className="absolute top-2 left-2 flex gap-1"><Badge tone="ink">{t(r.kind)}</Badge>{r.isDemo && <DemoBadge />}</div>
                     </div>
                     <div className="mt-2 truncate text-[13.5px] font-medium">{r.title}</div>
                     <div className="font-meta text-[11.5px] text-muted">{labelize(r.status)}</div>
@@ -169,30 +170,30 @@ export default function Dashboard() {
         </div>
 
         <div className="space-y-8">
-          <Section title="Last 30 days" eyebrow="Performance" actions={<Link to="/analytics" className="link font-meta text-[12px]">Analytics</Link>}>
+          <Section title={t('Last 30 days')} eyebrow={t('Performance')} actions={<Link to="/analytics" className="link font-meta text-[12px]">{t('Analytics')}</Link>}>
             <Card>
               {last30.length === 0 ? (
                 <div className="py-2 text-[13px] text-muted">
-                  No results recorded in the last 30 days. Cookflow doesn’t connect to Instagram — add your numbers from Instagram Insights in <Link to="/analytics" className="link">Analytics</Link>.
+                  {tr('No results recorded in the last 30 days. Cookflow doesn’t connect to Instagram — add your numbers from Instagram Insights in {link}.', { link: <Link to="/analytics" className="link">{t('Analytics')}</Link> })}
                 </div>
               ) : (
                 <>
-                  {perfIsDemo && <div className="mb-3"><DemoBadge /> <span className="ml-1 text-[11.5px] text-muted">Sample numbers, not your results</span></div>}
+                  {perfIsDemo && <div className="mb-3"><DemoBadge /> <span className="ml-1 text-[11.5px] text-muted">{t('Sample numbers, not your results')}</span></div>}
                   <div className="grid grid-cols-2 gap-5">
-                    <Mini label="Views" value={compact(t.views)} />
-                    <Mini label="Saves" value={compact(t.saves)} />
-                    <Mini label="Followers gained" value={`+${compact(t.followers)}`} />
-                    <Mini label="Avg engagement" value={pct(t.engagement)} />
+                    <Mini label={t('Views')} value={compact(tt.views)} />
+                    <Mini label={t('Saves')} value={compact(tt.saves)} />
+                    <Mini label={t('Followers gained')} value={`+${compact(tt.followers)}`} />
+                    <Mini label={t('Avg engagement')} value={pct(tt.engagement)} />
                   </div>
-                  <div className="mt-4 border-t border-line pt-3 font-meta text-[11.5px] text-muted">{last30.length} reel{last30.length > 1 ? 's' : ''} recorded · best: {[...last30].sort((a, b) => engagementRate(b) - engagementRate(a))[0]?.title}</div>
+                  <div className="mt-4 border-t border-line pt-3 font-meta text-[11.5px] text-muted">{tn(last30.length, '{n} reel recorded', '{n} reels recorded')} · {t('best: {title}', { title: [...last30].sort((a, b) => engagementRate(b) - engagementRate(a))[0]?.title })}</div>
                 </>
               )}
             </Card>
           </Section>
 
-          <Section title="Recommendations" eyebrow="From your data" description="Rule-based suggestions computed from your own studio data.">
+          <Section title={t('Recommendations')} eyebrow={t('From your data')} description={t('Rule-based suggestions computed from your own studio data.')}>
             <div className="space-y-2.5">
-              {recs.length === 0 && <Card className="text-[13px] text-muted">Add a few recipes and reels to get suggestions.</Card>}
+              {recs.length === 0 && <Card className="text-[13px] text-muted">{t('Add a few recipes and reels to get suggestions.')}</Card>}
               {recs.map((r, i) => (
                 <Card key={i} className="flex items-start gap-3">
                   <TrendingUp className="mt-0.5 size-4 shrink-0 text-sage" />
@@ -205,7 +206,7 @@ export default function Dashboard() {
             </div>
           </Section>
 
-          <Section title="Pipeline" actions={<Link to="/reels" className="link font-meta text-[12px]">All reels</Link>}>
+          <Section title={t('Pipeline')} actions={<Link to="/reels" className="link font-meta text-[12px]">{t('All reels')}</Link>}>
             <Card padded={false}>
               <Pipeline reels={reels} />
             </Card>
@@ -252,7 +253,7 @@ function Pipeline({ reels }: { reels: ReelProject[] }) {
         const list = reels.filter((r) => st.includes(r.status))
         return (
           <li key={label} className="flex items-center gap-3 px-4 py-2.5">
-            <Badge tone={STATUS_TONE[st[0]]}>{label}</Badge>
+            <Badge tone={STATUS_TONE[st[0]]}>{t(label)}</Badge>
             <span className="min-w-0 flex-1 truncate text-[12.5px] text-muted">{list.map((r) => r.title).join(', ') || '—'}</span>
             <span className="num font-meta text-[13px] font-semibold">{list.length}</span>
           </li>

@@ -8,9 +8,11 @@
  *  - Ingredient flat-lays for all recipes are shot in one setup.
  *  - Hero shots are grouped at the end of the day, in window-light order.
  */
+
 import type { BatchSlot, Recipe } from '@/data/schema'
 import { OVEN_KEYWORDS, PASSIVE_KEYWORDS, STOVE_KEYWORDS } from './food'
 import { normalize, uid, uniq } from './utils'
+import { t } from '@/i18n'
 
 export interface BatchAnalysis {
   sharedIngredients: Array<{ name: string; recipeIds: string[] }>
@@ -38,11 +40,11 @@ export function analyzeBatch(recipes: Recipe[]): BatchAnalysis {
       const d = s.durationMin ?? 0
       if (OVEN_KEYWORDS.test(s.text)) {
         oven += d
-        equipment.add('Oven')
+        equipment.add(t('Oven'))
       } else if (PASSIVE_KEYWORDS.test(s.text)) passive += d
-      if (STOVE_KEYWORDS.test(s.text)) equipment.add('Stovetop')
-      if (/mixer|whisk|beat/i.test(s.text)) equipment.add('Mixer / whisk')
-      if (/blend/i.test(s.text)) equipment.add('Blender')
+      if (STOVE_KEYWORDS.test(s.text)) equipment.add(t('Stovetop'))
+      if (/mixer|whisk|beat/i.test(s.text)) equipment.add(t('Mixer / whisk'))
+      if (/blend/i.test(s.text)) equipment.add(t('Blender'))
     }
     passive = Math.max(passive, r.restMin ?? 0)
     passiveMinutes[r.id] = passive
@@ -58,25 +60,25 @@ export function analyzeBatch(recipes: Recipe[]): BatchAnalysis {
 export function planBatchDay(recipes: Recipe[], opts: { includeShopping: boolean; shotsPerRecipe?: Record<string, number> } = { includeShopping: true }): { slots: BatchSlot[]; analysis: BatchAnalysis; totalMinutes: number } {
   const a = analyzeBatch(recipes)
   const slots: BatchSlot[] = []
-  let t = 0
+  let tt = 0
   const add = (s: Omit<BatchSlot, 'id'>) => {
     const slot = { ...s, id: uid('slot') }
     slots.push(slot)
     return slot
   }
   if (opts.includeShopping) {
-    add({ start: t, duration: 45, title: 'Combined shopping trip', detail: 'One trip for every recipe — use the merged shopping list.', kind: 'shopping', recipeIds: recipes.map((r) => r.id) })
-    t += 45
+    add({ start: tt, duration: 45, title: t('Combined shopping trip'), detail: t('One trip for every recipe — use the merged shopping list.'), kind: 'shopping', recipeIds: recipes.map((r) => r.id) })
+    tt += 45
   }
-  add({ start: t, duration: 20, title: 'Set up the studio', detail: 'Clear the counter, set tripod and main light, clean surfaces, charge batteries, free phone storage.', kind: 'setup', recipeIds: [] })
-  t += 20
+  add({ start: tt, duration: 20, title: t('Set up the studio'), detail: t('Clear the counter, set tripod and main light, clean surfaces, charge batteries, free phone storage.'), kind: 'setup', recipeIds: [] })
+  tt += 20
   const flatlayDuration = 10 + recipes.length * 8
-  add({ start: t, duration: flatlayDuration, title: 'Ingredient flat-lays (all recipes)', detail: 'Shoot every ingredient shot while the table is set — one top-down setup, swap ingredient groups per recipe.', kind: 'film', recipeIds: recipes.map((r) => r.id) })
-  t += flatlayDuration
+  add({ start: tt, duration: flatlayDuration, title: t('Ingredient flat-lays (all recipes)'), detail: t('Shoot every ingredient shot while the table is set — one top-down setup, swap ingredient groups per recipe.'), kind: 'film', recipeIds: recipes.map((r) => r.id) })
+  tt += flatlayDuration
   const shared = a.sharedIngredients.slice(0, 6).map((s) => s.name)
   const mise = 15 + recipes.length * 10
-  add({ start: t, duration: mise, title: 'Shared mise en place', detail: shared.length ? `Weigh and prep shared ingredients once: ${shared.join(', ')}.` : 'Weigh and portion ingredients for all recipes into labelled bowls.', kind: 'prep', recipeIds: recipes.map((r) => r.id) })
-  t += mise
+  add({ start: tt, duration: mise, title: t('Shared mise en place'), detail: shared.length ? t('Weigh and prep shared ingredients once: {items}.', { items: shared.join(', ') }) : t('Weigh and portion ingredients for all recipes into labelled bowls.'), kind: 'prep', recipeIds: recipes.map((r) => r.id) })
+  tt += mise
 
   // Order: longest passive time first, then oven, then quick ones
   const order = recipes.slice().sort((x, y) => (a.passiveMinutes[y.id] || 0) - (a.passiveMinutes[x.id] || 0) || (a.ovenMinutes[y.id] || 0) - (a.ovenMinutes[x.id] || 0))
@@ -84,33 +86,33 @@ export function planBatchDay(recipes: Recipe[], opts: { includeShopping: boolean
   const readyAt: Record<string, number> = {}
   for (const r of order) {
     const active = a.activeMinutes[r.id]
-    add({ start: t, duration: active, title: `Cook & film process — ${r.title}`, detail: 'Film process shots as you cook (follow the filming order in the shotlist).', kind: 'cook', recipeIds: [r.id] })
-    t += active
+    add({ start: tt, duration: active, title: t('Cook & film process — {title}', { title: r.title }), detail: t('Film process shots as you cook (follow the filming order in the shotlist).'), kind: 'cook', recipeIds: [r.id] })
+    tt += active
     const oven = a.ovenMinutes[r.id] || 0
-    let doneAt = t
+    let doneAt = tt
     if (oven) {
-      const start = Math.max(t, ovenFreeAt)
-      add({ start, duration: oven, title: `Oven — ${r.title}`, detail: 'Passive: use this time for the next recipe or B-roll. Film the oven door / rising shot near the end.', kind: 'passive', recipeIds: [r.id] })
+      const start = Math.max(tt, ovenFreeAt)
+      add({ start, duration: oven, title: t('Oven — {title}', { title: r.title }), detail: t('Passive: use this time for the next recipe or B-roll. Film the oven door / rising shot near the end.'), kind: 'passive', recipeIds: [r.id] })
       ovenFreeAt = start + oven
       doneAt = ovenFreeAt
     }
     const passive = a.passiveMinutes[r.id] || 0
     if (passive) {
-      add({ start: doneAt, duration: passive, title: `Chill / rest — ${r.title}`, detail: passive >= 240 ? 'Long rest — consider preparing this the day before (“swap” version) and filming the finished one.' : 'Passive time runs in parallel with other recipes.', kind: 'passive', recipeIds: [r.id] })
+      add({ start: doneAt, duration: passive, title: t('Chill / rest — {title}', { title: r.title }), detail: passive >= 240 ? t('Long rest — consider preparing this the day before (“swap” version) and filming the finished one.') : t('Passive time runs in parallel with other recipes.'), kind: 'passive', recipeIds: [r.id] })
       doneAt += passive
     }
     readyAt[r.id] = doneAt
   }
-  const lastActive = t
+  const lastActive = tt
   const heroStart = Math.max(lastActive, ...Object.values(readyAt))
   const brollGap = heroStart - lastActive
   if (brollGap >= 15) {
-    add({ start: lastActive, duration: Math.min(brollGap, 45), title: 'B-roll & cleanup while waiting', detail: 'Hands, textures, steam, pouring, the kitchen ambience. Wash up as you go.', kind: 'cleanup', recipeIds: [] })
+    add({ start: lastActive, duration: Math.min(brollGap, 45), title: t('B-roll & cleanup while waiting'), detail: t('Hands, textures, steam, pouring, the kitchen ambience. Wash up as you go.'), kind: 'cleanup', recipeIds: [] })
   }
   const heroDur = 15 + recipes.length * 15
   const heroOrder = recipes.slice().sort((x, y) => readyAt[x.id] - readyAt[y.id])
-  add({ start: heroStart, duration: heroDur, title: 'Hero & hook shots (finished dishes)', detail: `Plate and shoot in this order: ${heroOrder.map((r) => r.title).join(' → ')}. Keep one styling setup, swap plates.`, kind: 'film', recipeIds: heroOrder.map((r) => r.id) })
-  add({ start: heroStart + heroDur, duration: 30, title: 'Wrap & back up footage', detail: 'Import footage into Cookflow, tag clips to shots, mark retakes.', kind: 'cleanup', recipeIds: [] })
+  add({ start: heroStart, duration: heroDur, title: t('Hero & hook shots (finished dishes)'), detail: t('Plate and shoot in this order: {order}. Keep one styling setup, swap plates.', { order: heroOrder.map((r) => r.title).join(' → ') }), kind: 'film', recipeIds: heroOrder.map((r) => r.id) })
+  add({ start: heroStart + heroDur, duration: 30, title: t('Wrap & back up footage'), detail: t('Import footage into Cookflow, tag clips to shots, mark retakes.'), kind: 'cleanup', recipeIds: [] })
   const totalMinutes = heroStart + heroDur + 30
   return { slots: slots.sort((x, y) => x.start - y.start), analysis: a, totalMinutes }
 }

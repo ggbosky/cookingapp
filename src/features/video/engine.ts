@@ -5,6 +5,7 @@
  */
 import type { EditProject, MediaAsset, TextLayer, TimelineClip } from '@/data/schema'
 import { resolveUrl } from '@/data/storage/files'
+import { t } from '@/i18n'
 
 export const OUT_W = 1080
 export const OUT_H = 1920
@@ -39,9 +40,9 @@ async function loadSources(p: EditProject, assets: MediaAsset[]): Promise<Source
   const out: Source[] = []
   for (const clip of p.clips) {
     const asset = assets.find((a) => a.id === clip.assetId)
-    if (!asset) throw new Error('A clip on the timeline was deleted from the Media Library.')
+    if (!asset) throw new Error(t('A clip on the timeline was deleted from the Media Library.'))
     const url = await resolveUrl(asset.storage)
-    if (!url) throw new Error(`File for “${asset.name}” is missing.`)
+    if (!url) throw new Error(t('File for “{name}” is missing.', { name: asset.name }))
     if (asset.kind === 'image') {
       const img = new Image()
       img.crossOrigin = 'anonymous'
@@ -57,7 +58,7 @@ async function loadSources(p: EditProject, assets: MediaAsset[]): Promise<Source
       v.muted = false
       await new Promise<void>((res, rej) => {
         v.onloadeddata = () => res()
-        v.onerror = () => rej(new Error(`“${asset.name}” cannot be decoded by this browser (try MP4/H.264).`))
+        v.onerror = () => rej(new Error(t('“{name}” cannot be decoded by this browser (try MP4/H.264).', { name: asset.name })))
       })
       out.push({ clip, asset, el: v })
     }
@@ -72,9 +73,9 @@ function drawCover(ctx: CanvasRenderingContext2D, el: CanvasImageSource, sw: num
   ctx.drawImage(el, (OUT_W - w) / 2, (OUT_H - h) / 2, w, h)
 }
 
-export function drawTexts(ctx: CanvasRenderingContext2D, texts: TextLayer[], t: number) {
+export function drawTexts(ctx: CanvasRenderingContext2D, texts: TextLayer[], tt: number) {
   for (const tl of texts) {
-    if (t < tl.startSec || t > tl.endSec || !tl.text.trim()) continue
+    if (tt < tl.startSec || tt > tl.endSec || !tl.text.trim()) continue
     const size = tl.size
     ctx.font = `600 ${size}px "Manrope Variable", "DM Sans Variable", sans-serif`
     ctx.textAlign = 'center'
@@ -108,7 +109,7 @@ export interface PlayHandle { stop: () => void; done: Promise<void> }
  * Plays the timeline onto a canvas in real time. Used both for preview and export.
  * onTime reports the global timeline position in seconds.
  */
-export async function playTimeline(canvas: HTMLCanvasElement, p: EditProject, assets: MediaAsset[], opts: { audio?: AudioContext; audioDest?: AudioNode; onTime?: (t: number) => void; startAt?: number } = {}): Promise<PlayHandle> {
+export async function playTimeline(canvas: HTMLCanvasElement, p: EditProject, assets: MediaAsset[], opts: { audio?: AudioContext; audioDest?: AudioNode; onTime?: (tt: number) => void; startAt?: number } = {}): Promise<PlayHandle> {
   canvas.width = OUT_W
   canvas.height = OUT_H
   const ctx = canvas.getContext('2d')!
@@ -184,8 +185,8 @@ export async function playTimeline(canvas: HTMLCanvasElement, p: EditProject, as
 
 export async function exportVideo(p: EditProject, assets: MediaAsset[], onProgress: (pct: number) => void, signal: { cancelled: boolean }): Promise<{ blob: Blob; ext: string; mime: string }> {
   const fmt = pickMimeType()
-  if (!fmt) throw new Error('This browser cannot record video (MediaRecorder is unavailable). Try a current version of Chrome, Edge or Safari.')
-  if (p.clips.length === 0) throw new Error('The timeline is empty.')
+  if (!fmt) throw new Error(t('This browser cannot record video (MediaRecorder is unavailable). Try a current version of Chrome, Edge or Safari.'))
+  if (p.clips.length === 0) throw new Error(t('The timeline is empty.'))
   const canvas = document.createElement('canvas')
   canvas.width = OUT_W
   canvas.height = OUT_H
@@ -199,20 +200,20 @@ export async function exportVideo(p: EditProject, assets: MediaAsset[], onProgre
   silence.connect(dest)
   silence.start()
   const stream = canvas.captureStream(p.fps)
-  dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t))
+  dest.stream.getAudioTracks().forEach((tt) => stream.addTrack(tt))
   const rec = new MediaRecorder(stream, { mimeType: fmt.mime, videoBitsPerSecond: p.fps === 60 ? 12_000_000 : 8_000_000, audioBitsPerSecond: 160_000 })
   const chunks: Blob[] = []
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data)
   const total = timelineLength(p)
-  const handle = await playTimeline(canvas, p, assets, { audio, audioDest: dest, onTime: (t) => onProgress(Math.min(0.99, t / total)) })
+  const handle = await playTimeline(canvas, p, assets, { audio, audioDest: dest, onTime: (tt) => onProgress(Math.min(0.99, tt / total)) })
   rec.start(250)
   const watcher = setInterval(() => signal.cancelled && handle.stop(), 200)
   await handle.done
   clearInterval(watcher)
   await new Promise<void>((r) => { rec.onstop = () => r(); rec.stop() })
-  stream.getTracks().forEach((t) => t.stop())
+  stream.getTracks().forEach((tt) => tt.stop())
   audio.close().catch(() => {})
-  if (signal.cancelled) throw new Error('Export cancelled')
+  if (signal.cancelled) throw new Error(t('Export cancelled'))
   onProgress(1)
   return { blob: new Blob(chunks, { type: fmt.mime.split(';')[0] }), ext: fmt.ext, mime: fmt.mime.split(';')[0] }
 }

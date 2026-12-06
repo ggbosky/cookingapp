@@ -10,6 +10,7 @@ import { cn, duration, minutes } from '@/lib/utils'
 import { useTimers } from '@/stores/timers'
 import { useFullscreen, useWakeLock } from '@/hooks/useWakeLock'
 import { toast } from '@/stores/ui'
+import { t } from '@/i18n'
 
 export default function CookingMode() {
   const { id } = useParams()
@@ -47,17 +48,17 @@ export default function CookingMode() {
   if (!recipe || !scaled)
     return (
       <div className="flex min-h-screen items-center justify-center bg-paper text-center">
-        <div><h1 className="display text-[36px]">Recipe not found</h1><Link to="/recipes" className="link mt-3 inline-block">Back to recipes</Link></div>
+        <div><h1 className="display text-[36px]">{t('Recipe not found')}</h1><Link to="/recipes" className="link mt-3 inline-block">{t('Back to recipes')}</Link></div>
       </div>
     )
 
   const s = step >= 0 ? scaled.steps[step] : undefined
   const fmt = (q: number | null, u: string) => formatIngredientAmount(q, u, profile.units)
   const relevant = s ? scaled.ingredients.filter((i) => s.text.toLowerCase().includes(i.name.toLowerCase().split(' ').slice(-1)[0])) : []
-  const own = timers.filter((t) => t.source === recipe.id)
+  const own = timers.filter((tt) => tt.source === recipe.id)
 
   const speak = (text: string) => {
-    if (!speech) return toast.info('Read-aloud is not supported in this browser')
+    if (!speech) return toast.info(t('Read-aloud is not supported in this browser'))
     window.speechSynthesis.cancel()
     const u = new SpeechSynthesisUtterance(text)
     u.lang = profile.contentLanguage === 'cs' ? 'cs-CZ' : 'en-US'
@@ -68,21 +69,21 @@ export default function CookingMode() {
     <div className="flex min-h-screen flex-col bg-paper text-ink">
       <header className="flex items-center justify-between gap-2 border-b border-line px-3 py-3 sm:gap-3 sm:px-5 md:px-8">
         <div className="flex min-w-0 items-center gap-3">
-          <IconButton label="Exit cooking mode" onClick={() => nav(-1)}><X /></IconButton>
+          <IconButton label={t('Exit cooking mode')} onClick={() => nav(-1)}><X /></IconButton>
           <div className="min-w-0">
-            <div className="eyebrow">Cooking assistant</div>
+            <div className="eyebrow">{t('Cooking assistant')}</div>
             <div className="truncate font-display text-[19px] leading-tight sm:text-[22px]">{recipe.title}</div>
           </div>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="mr-2 hidden items-center gap-1 rounded-full bg-paper-2 p-1 md:flex">
-            <IconButton size="xs" label="Fewer servings" onClick={() => setServings(Math.max(1, (servings ?? recipe.servings) - 1))}><Minus /></IconButton>
-            <span className="num px-1 font-meta text-[12.5px] font-semibold">{servings ?? recipe.servings} servings</span>
-            <IconButton size="xs" label="More servings" onClick={() => setServings((servings ?? recipe.servings) + 1)}><Plus /></IconButton>
+            <IconButton size="xs" label={t('Fewer servings')} onClick={() => setServings(Math.max(1, (servings ?? recipe.servings) - 1))}><Minus /></IconButton>
+            <span className="num px-1 font-meta text-[12.5px] font-semibold">{t('{0} servings', { '0': servings ?? recipe.servings })}</span>
+            <IconButton size="xs" label={t('More servings')} onClick={() => setServings((servings ?? recipe.servings) + 1)}><Plus /></IconButton>
           </div>
-          {wake.supported && <span className="hidden sm:inline-flex"><Badge tone={wake.active ? 'sage' : 'outline'} icon={<Sun />} title="Screen stays on while cooking">{wake.active ? 'Screen on' : 'Screen lock'}</Badge></span>}
-          <Button size="sm" icon={<ListChecks />} onClick={() => setShowIng(true)} aria-label="Ingredients"><span className="hidden sm:inline">Ingredients</span></Button>
-          {fs.supported && <IconButton label={fs.on ? 'Exit fullscreen' : 'Fullscreen'} onClick={fs.toggle}>{fs.on ? <Minimize /> : <Expand />}</IconButton>}
+          {wake.supported && <span className="hidden sm:inline-flex"><Badge tone={wake.active ? 'sage' : 'outline'} icon={<Sun />} title={t('Screen stays on while cooking')}>{wake.active ? t('Screen on') : t('Screen lock')}</Badge></span>}
+          <Button size="sm" icon={<ListChecks />} onClick={() => setShowIng(true)} aria-label={t('Ingredients')}><span className="hidden sm:inline">{t('Ingredients')}</span></Button>
+          {fs.supported && <IconButton label={fs.on ? t('Exit fullscreen') : t('Fullscreen')} onClick={fs.toggle}>{fs.on ? <Minimize /> : <Expand />}</IconButton>}
         </div>
       </header>
 
@@ -92,8 +93,8 @@ export default function CookingMode() {
         <AnimatePresence mode="wait">
           {step === -1 ? (
             <motion.div key="mise" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="w-full max-w-[900px]">
-              <div className="eyebrow mb-3">Before you start · mise en place</div>
-              <h1 className="display mb-8 text-[52px] leading-none">Get everything ready.</h1>
+              <div className="eyebrow mb-3">{t('Before you start · mise en place')}</div>
+              <h1 className="display mb-8 text-[52px] leading-none">{t('Get everything ready.')}</h1>
               <ul className="grid gap-x-10 gap-y-1 md:grid-cols-2">
                 {scaled.ingredients.map((i) => {
                   const on = done.has(i.id)
@@ -111,12 +112,12 @@ export default function CookingMode() {
             </motion.div>
           ) : s ? (
             <motion.div key={s.id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25 }} className="w-full max-w-[960px]">
-              <div className="eyebrow mb-4">Step {step + 1} of {total}</div>
+              <div className="eyebrow mb-4">{t('Step {0} of {total}', { '0': step + 1, total: total })}</div>
               <p className="font-display text-[38px] leading-[1.18] md:text-[52px]">{s.text}</p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                {s.tempC && <Badge tone="clay" icon={<Thermometer />} className="!text-[14px]">{s.tempC}°C</Badge>}
-                {s.durationMin ? <Button size="lg" variant="accent" icon={<Timer />} onClick={() => add(`Step ${step + 1}: ${s.text.slice(0, 32)}…`, Math.round(s.durationMin! * 60), recipe.id)}>Start {minutes(s.durationMin)} timer</Button> : null}
-                <Button size="lg" variant="ghost" icon={<Volume2 />} onClick={() => speak(s.text)}>Read aloud</Button>
+                {s.tempC && <Badge tone="clay" icon={<Thermometer />} className="!text-[14px]">{t('{tempC}°C', { tempC: s.tempC })}</Badge>}
+                {s.durationMin ? <Button size="lg" variant="accent" icon={<Timer />} onClick={() => add(t('Step {n}: {text}…', { n: step + 1, text: s.text.slice(0, 32) }), Math.round(s.durationMin! * 60), recipe.id)}>{t('Start {durationMin} timer', { durationMin: minutes(s.durationMin) })}</Button> : null}
+                <Button size="lg" variant="ghost" icon={<Volume2 />} onClick={() => speak(s.text)}>{t('Read aloud')}</Button>
               </div>
               {relevant.length > 0 && (
                 <div className="mt-8 flex flex-wrap gap-2">
@@ -130,31 +131,31 @@ export default function CookingMode() {
 
       {own.length > 0 && (
         <div className="flex flex-wrap justify-center gap-2 px-6 pb-4">
-          {own.map((t) => (
-            <div key={t.id} className={cn('flex items-center gap-2 rounded-full border bg-white py-1.5 pr-1.5 pl-4', t.done ? 'animate-pulse border-clay' : 'border-line')}>
-              <span className="max-w-[180px] truncate text-[12.5px] text-muted">{t.label}</span>
-              <span className="num font-meta text-[18px] font-bold">{duration(t.remainingSec)}</span>
-              {t.done ? <IconButton size="xs" label="Dismiss" onClick={() => remove(t.id)}><Check /></IconButton> : t.running ? <IconButton size="xs" label="Pause" onClick={() => pause(t.id)}><Pause /></IconButton> : <IconButton size="xs" label="Resume" onClick={() => start(t.id)}><Play /></IconButton>}
-              <IconButton size="xs" label="Reset" onClick={() => reset(t.id)}><RotateCcw /></IconButton>
-              <IconButton size="xs" label="Remove" onClick={() => remove(t.id)}><X /></IconButton>
+          {own.map((tt) => (
+            <div key={tt.id} className={cn('flex items-center gap-2 rounded-full border bg-white py-1.5 pr-1.5 pl-4', tt.done ? 'animate-pulse border-clay' : 'border-line')}>
+              <span className="max-w-[180px] truncate text-[12.5px] text-muted">{tt.label}</span>
+              <span className="num font-meta text-[18px] font-bold">{duration(tt.remainingSec)}</span>
+              {tt.done ? <IconButton size="xs" label={t('Dismiss')} onClick={() => remove(tt.id)}><Check /></IconButton> : tt.running ? <IconButton size="xs" label={t('Pause')} onClick={() => pause(tt.id)}><Pause /></IconButton> : <IconButton size="xs" label={t('Resume')} onClick={() => start(tt.id)}><Play /></IconButton>}
+              <IconButton size="xs" label={t('Reset')} onClick={() => reset(tt.id)}><RotateCcw /></IconButton>
+              <IconButton size="xs" label={t('Remove')} onClick={() => remove(tt.id)}><X /></IconButton>
             </div>
           ))}
         </div>
       )}
 
       <footer className="flex items-center justify-between gap-3 border-t border-line px-5 py-4 md:px-8">
-        <Button size="lg" icon={<ArrowLeft />} disabled={step === -1} onClick={() => setStep((x) => Math.max(-1, x - 1))}>Back</Button>
+        <Button size="lg" icon={<ArrowLeft />} disabled={step === -1} onClick={() => setStep((x) => Math.max(-1, x - 1))}>{t('Back')}</Button>
         <div className="hidden gap-1.5 md:flex">
-          {[-1, ...scaled.steps.map((_, i) => i)].map((i) => <button key={i} onClick={() => setStep(i)} className={cn('h-2 rounded-full transition-all', i === step ? 'w-8 bg-ink' : i < step ? 'w-2 bg-sage' : 'w-2 bg-line-strong')} aria-label={i === -1 ? 'Ingredients' : `Step ${i + 1}`} />)}
+          {[-1, ...scaled.steps.map((_, i) => i)].map((i) => <button key={i} onClick={() => setStep(i)} className={cn('h-2 rounded-full transition-all', i === step ? 'w-8 bg-ink' : i < step ? 'w-2 bg-sage' : 'w-2 bg-line-strong')} aria-label={i === -1 ? t('Ingredients') : t('Step {n}', { n: i + 1 })} />)}
         </div>
         {step < total - 1 ? (
-          <Button size="lg" variant="primary" iconRight={<ArrowRight />} onClick={() => setStep((x) => x + 1)}>{step === -1 ? 'Start cooking' : 'Next step'}</Button>
+          <Button size="lg" variant="primary" iconRight={<ArrowRight />} onClick={() => setStep((x) => x + 1)}>{step === -1 ? t('Start cooking') : t('Next step')}</Button>
         ) : (
-          <Button size="lg" variant="accent" icon={<Check />} onClick={() => { toast.success('Enjoy!', `${recipe.title} is done.`); nav(`/recipes/${recipe.id}`) }}>Finish</Button>
+          <Button size="lg" variant="accent" icon={<Check />} onClick={() => { toast.success(t('Enjoy!'), t('{title} is done.', { title: recipe.title })); nav(`/recipes/${recipe.id}`) }}>{t('Finish')}</Button>
         )}
       </footer>
 
-      <Drawer open={showIng} onClose={() => setShowIng(false)} title="Ingredients" eyebrow={`${servings ?? recipe.servings} servings`}>
+      <Drawer open={showIng} onClose={() => setShowIng(false)} title={t('Ingredients')} eyebrow={`${servings ?? recipe.servings} servings`}>
         <ul className="divide-y divide-line">
           {scaled.ingredients.map((i) => <li key={i.id} className="flex gap-3 py-2.5 text-[15px]"><span className="num w-24 shrink-0 font-meta font-semibold text-sage-dark">{fmt(i.quantity, i.unit)}</span>{i.name}</li>)}
         </ul>

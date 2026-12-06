@@ -9,7 +9,9 @@
  *  4. Hero, serving and hook shots need the finished dish → shot last,
  *     grouped by angle.
  */
+
 import type { Shot, ShotPhase } from '@/data/schema'
+import { t } from '@/i18n'
 
 const ANGLE_RANK: Record<string, number> = { 'top-down': 0, '45-degree': 1, 'eye-level': 2, side: 3, 'close-up': 4, macro: 5, 'over-shoulder': 6, pov: 7 }
 
@@ -41,14 +43,14 @@ export function computeFilmingOrder(shots: Shot[]): Array<{ id: string; filmingO
   }
 
   const plan: Array<{ shot: Shot; reason: string }> = [
-    ...ingredientShots.sort(byAngle).map((shot) => ({ shot, reason: 'Ingredients are untouched — shoot all flat-lays together' })),
-    ...processGrouped.map((shot) => ({ shot, reason: `Process shot — follows the recipe; grouped by setup “${shot.setup}”` })),
-    ...broll.map((shot) => ({ shot, reason: 'B-roll — shoot during oven/fridge waiting time' })),
-    ...finished.sort(byAngle).map((shot) => ({ shot, reason: 'Needs the finished dish — grouped by camera angle' })),
+    ...ingredientShots.sort(byAngle).map((shot) => ({ shot, reason: t('Ingredients are untouched — shoot all flat-lays together') })),
+    ...processGrouped.map((shot) => ({ shot, reason: t('Process shot — follows the recipe; grouped by setup “{setup}”', { setup: shot.setup }) })),
+    ...broll.map((shot) => ({ shot, reason: t('B-roll — shoot during oven/fridge waiting time') })),
+    ...finished.sort(byAngle).map((shot) => ({ shot, reason: t('Needs the finished dish — grouped by camera angle') })),
   ]
   // anything unclassified keeps final order at the end
   const used = new Set(plan.map((p) => p.shot.id))
-  for (const s of ordered) if (!used.has(s.id)) plan.push({ shot: s, reason: 'Kept in final order' })
+  for (const s of ordered) if (!used.has(s.id)) plan.push({ shot: s, reason: t('Kept in final order') })
   return plan.map((p, i) => ({ id: p.shot.id, filmingOrder: i, reason: p.reason }))
 }
 

@@ -9,11 +9,11 @@ function inline(text: string): ReactNode[] {
   let k = 0
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(text.slice(last, m.index))
-    const t = m[0]
-    if (t.startsWith('**')) out.push(<strong key={k++} className="font-semibold text-ink">{t.slice(2, -2)}</strong>)
-    else if (t.startsWith('`')) out.push(<code key={k++} className="rounded bg-paper-2 px-1 font-mono text-[12px]">{t.slice(1, -1)}</code>)
-    else out.push(<span key={k++} className="text-muted">{t.slice(1, -1)}</span>)
-    last = m.index + t.length
+    const tt = m[0]
+    if (tt.startsWith('**')) out.push(<strong key={k++} className="font-semibold text-ink">{tt.slice(2, -2)}</strong>)
+    else if (tt.startsWith('`')) out.push(<code key={k++} className="rounded bg-paper-2 px-1 font-mono text-[12px]">{tt.slice(1, -1)}</code>)
+    else out.push(<span key={k++} className="text-muted">{tt.slice(1, -1)}</span>)
+    last = m.index + tt.length
   }
   if (last < text.length) out.push(text.slice(last))
   return out

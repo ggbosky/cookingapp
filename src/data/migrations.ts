@@ -6,6 +6,7 @@
  *   import and on app start for the local database.
  */
 import { DATA_SCHEMA_VERSION, TABLE_NAMES, type TableName } from './schema'
+import { t } from '@/i18n'
 
 export type TableDump = Partial<Record<TableName, unknown[]>>
 type Migration = (data: TableDump) => TableDump
@@ -17,7 +18,7 @@ export const MIGRATIONS: Record<number, Migration> = {
 
 export function migrate(data: TableDump, fromVersion: number): { data: TableDump; applied: number[] } {
   if (fromVersion > DATA_SCHEMA_VERSION) {
-    throw new Error(`This backup was made with a newer version of Cookflow Studio (data v${fromVersion}; this app supports up to v${DATA_SCHEMA_VERSION}). Update the app first.`)
+    throw new Error(t('This backup was made with a newer version of Cookflow Studio (data v{from}; this app supports up to v{max}). Update the app first.', { from: fromVersion, max: DATA_SCHEMA_VERSION }))
   }
   let out = data
   const applied: number[] = []
@@ -32,5 +33,5 @@ export function migrate(data: TableDump, fromVersion: number): { data: TableDump
 }
 
 export function emptyDump(): TableDump {
-  return Object.fromEntries(TABLE_NAMES.map((t) => [t, []])) as TableDump
+  return Object.fromEntries(TABLE_NAMES.map((tt) => [tt, []])) as TableDump
 }

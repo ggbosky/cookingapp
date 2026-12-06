@@ -1,6 +1,7 @@
 /** Food knowledge used by the local engine: categories, substitutions, flavour hints. */
 import type { ShoppingCategory } from '@/data/schema'
 import { normalize } from './utils'
+import { t } from '@/i18n'
 
 const CATEGORY_WORDS: Record<ShoppingCategory, string[]> = {
   vegetables: ['onion', 'garlic', 'shallot', 'tomato', 'pepper', 'spinach', 'kale', 'carrot', 'potato', 'zucchini', 'courgette', 'cucumber', 'lettuce', 'leek', 'celery', 'broccoli', 'cauliflower', 'mushroom', 'eggplant', 'aubergine', 'pumpkin', 'squash', 'beet', 'cabbage', 'herb', 'basil', 'parsley', 'cilantro', 'coriander leaves', 'chive', 'dill', 'mint', 'rosemary', 'thyme', 'sage', 'avocado', 'corn', 'pea', 'chili', 'ginger', 'scallion', 'spring onion', 'cibule', 'česnek', 'rajče', 'paprika čerstvá', 'brambor', 'špenát', 'mrkev', 'bazalka', 'petržel'],
@@ -29,26 +30,26 @@ export function categorizeIngredient(name: string): ShoppingCategory {
 }
 
 const SUBSTITUTIONS: Array<[RegExp, string[]]> = [
-  [/mascarpone/, ['Cream cheese + a splash of heavy cream (3:1)', 'Ricotta blended until smooth + 1 tbsp butter', 'Greek yogurt (lighter, tangier)']],
-  [/heavy cream|whipping cream|double cream|smetana ke šlehání/, ['Coconut cream (dairy-free)', 'Milk + melted butter (3:1) — not for whipping', 'Evaporated milk']],
-  [/butter/, ['Coconut oil (1:1, solid)', 'Plant-based butter block', 'Neutral oil (use 80% of the amount)']],
-  [/\begg/, ['Flax egg: 1 tbsp ground flax + 3 tbsp water per egg', '50 g unsweetened apple sauce per egg (baking)', '60 g aquafaba per egg']],
-  [/all-purpose flour|plain flour|wheat flour|hladká mouka/, ['Cake flour (lighter crumb)', '1:1 gluten-free flour blend', 'Spelt flour (nuttier)']],
-  [/sugar/, ['Coconut sugar (1:1, darker)', 'Maple syrup (75%, reduce liquid)', 'Honey (75%, reduce liquid)']],
-  [/milk/, ['Oat milk', 'Almond milk', 'Soy milk']],
-  [/parmesan|parmigiano/, ['Pecorino Romano (saltier)', 'Grana Padano', 'Nutritional yeast (vegan)']],
-  [/pistachio/, ['Hazelnuts', 'Almonds + a drop of almond extract', 'Pumpkin seeds (nut-free, green colour)']],
-  [/ladyfinger|savoiardi|piškot/, ['Sponge cake strips', 'Butter biscuits', 'Pandoro slices']],
-  [/espresso|coffee/, ['Strong instant coffee', 'Decaf espresso', 'Cold brew concentrate']],
-  [/chocolate/, ['Cocoa powder + butter (3 tbsp + 1 tbsp per 30 g)', 'Carob (caffeine-free)', 'Different cocoa % chocolate']],
-  [/cream cheese/, ['Mascarpone', 'Strained Greek yogurt (labneh)', 'Ricotta blended smooth']],
-  [/garlic/, ['Garlic powder (⅛ tsp per clove)', 'Shallot', 'Roasted garlic paste']],
-  [/gnocchi/, ['Short pasta (orecchiette, cavatelli)', 'Cauliflower gnocchi', 'Homemade ricotta gnudi']],
-  [/yeast/, ['Instant yeast (use 75% of fresh yeast weight × 0.33)', 'Sourdough starter (adjust time)']],
-  [/lemon/, ['Lime', 'White wine vinegar (for acidity only)', 'Citric acid pinch']],
-  [/strawberr/, ['Raspberries', 'Cherries', 'Frozen berries (thawed, drained)']],
-  [/pasta|spaghetti|penne|linguine|tagliatelle/, ['Gluten-free pasta', 'Whole wheat pasta', 'Zucchini noodles (lighter)']],
-  [/honey/, ['Maple syrup', 'Agave syrup', 'Golden syrup']],
+  [/mascarpone/, [t('Cream cheese + a splash of heavy cream (3:1)'), t('Ricotta blended until smooth + 1 tbsp butter'), t('Greek yogurt (lighter, tangier)')]],
+  [/heavy cream|whipping cream|double cream|smetana|slehack/, [t('Coconut cream (dairy-free)'), t('Milk + melted butter (3:1) — not for whipping'), t('Evaporated milk')]],
+  [/butter|maslo/, [t('Coconut oil (1:1, solid)'), t('Plant-based butter block'), t('Neutral oil (use 80% of the amount)')]],
+  [/\begg|vejc|vajic|vajec/, [t('Flax egg: 1 tbsp ground flax + 3 tbsp water per egg'), t('50 g unsweetened apple sauce per egg (baking)'), t('60 g aquafaba per egg')]],
+  [/all-purpose flour|plain flour|wheat flour|mouka|mouky/, [t('Cake flour (lighter crumb)'), t('1:1 gluten-free flour blend'), t('Spelt flour (nuttier)')]],
+  [/sugar|cukr/, [t('Coconut sugar (1:1, darker)'), t('Maple syrup (75%, reduce liquid)'), t('Honey (75%, reduce liquid)')]],
+  [/milk|mlek|mleko/, [t('Oat milk'), t('Almond milk'), t('Soy milk')]],
+  [/parmesan|parmigiano|parmazan/, [t('Pecorino Romano (saltier)'), t('Grana Padano'), t('Nutritional yeast (vegan)')]],
+  [/pistachio|pistaci|pistacie/, [t('Hazelnuts'), t('Almonds + a drop of almond extract'), t('Pumpkin seeds (nut-free, green colour)')]],
+  [/ladyfinger|savoiardi|piskot/, [t('Sponge cake strips'), t('Butter biscuits'), t('Pandoro slices')]],
+  [/espresso|coffee|kava|kavy/, [t('Strong instant coffee'), t('Decaf espresso'), t('Cold brew concentrate')]],
+  [/chocolate|cokolad/, [t('Cocoa powder + butter (3 tbsp + 1 tbsp per 30 g)'), t('Carob (caffeine-free)'), t('Different cocoa % chocolate')]],
+  [/cream cheese|lucin|smetanovy syr/, [t('Mascarpone'), t('Strained Greek yogurt (labneh)'), t('Ricotta blended smooth')]],
+  [/garlic|cesnek/, [t('Garlic powder (⅛ tsp per clove)'), t('Shallot'), t('Roasted garlic paste')]],
+  [/gnocchi|noky/, [t('Short pasta (orecchiette, cavatelli)'), t('Cauliflower gnocchi'), t('Homemade ricotta gnudi')]],
+  [/yeast|drozdi|kvasnic/, [t('Instant yeast (use 75% of fresh yeast weight × 0.33)'), t('Sourdough starter (adjust time)')]],
+  [/lemon|citron/, [t('Lime'), t('White wine vinegar (for acidity only)'), t('Citric acid pinch')]],
+  [/strawberr|jahod/, [t('Raspberries'), t('Cherries'), t('Frozen berries (thawed, drained)')]],
+  [/pasta|spaghetti|penne|linguine|tagliatelle|testovin|spaget/, [t('Gluten-free pasta'), t('Whole wheat pasta'), t('Zucchini noodles (lighter)')]],
+  [/honey|\bmed\b/, [t('Maple syrup'), t('Agave syrup'), t('Golden syrup')]],
 ]
 
 export function suggestSubstitutions(ingredient: string): string[] {
@@ -59,14 +60,14 @@ export function suggestSubstitutions(ingredient: string): string[] {
 
 /** Colour hints of ingredients — used by the styling assistant and covers. */
 const COLORS: Array<[RegExp, string, string]> = [
-  [/pistachio|matcha|basil|spinach|herb|mint|avocado|pesto/, 'green', '#7D9A5A'],
-  [/strawberr|raspberr|cherr|tomato|beet|pomegranate|chili/, 'red', '#B5443B'],
-  [/chocolate|cocoa|coffee|espresso|caramel/, 'brown', '#5A3A2A'],
-  [/lemon|egg yolk|saffron|turmeric|mango|corn|cheese/, 'yellow', '#E1B84B'],
-  [/blueberr|plum|fig|ube|purple/, 'purple', '#5C4A72'],
-  [/cream|mascarpone|ricotta|yogurt|milk|rice|white/, 'cream', '#F1EBDD'],
-  [/cinnamon|bread|dough|crust|gnocchi|potato|pastry/, 'golden', '#C58B4B'],
-  [/orange|carrot|pumpkin|squash|apricot|peach/, 'orange', '#D9823F'],
+  [/pistachio|pistaci|matcha|bazalk|spenat|basil|spinach|herb|mint|avocado|pesto/, t('green'), '#7D9A5A'],
+  [/strawberr|raspberr|jahod|malin|rajc|repa|granat|cherr|tomato|beet|pomegranate|chili/, t('red'), '#B5443B'],
+  [/chocolate|cocoa|cokolad|kakao|kav|karamel|coffee|espresso|caramel/, t('brown'), '#5A3A2A'],
+  [/lemon|citron|zloutk|egg yolk|saffron|turmeric|mango|corn|cheese/, t('yellow'), '#E1B84B'],
+  [/blueberr|boruvk|svestk|plum|fig|ube|purple/, t('purple'), '#5C4A72'],
+  [/cream|smetan|tvaroh|jogurt|mlek|ryze|mascarpone|ricotta|yogurt|milk|rice|white/, t('cream'), '#F1EBDD'],
+  [/cinnamon|skoric|chleb|testo|brambor|bread|dough|crust|gnocchi|potato|pastry/, t('golden'), '#C58B4B'],
+  [/orange|pomeranc|mrkev|dyne|merunk|carrot|pumpkin|squash|apricot|peach/, t('orange'), '#D9823F'],
 ]
 
 export function ingredientColors(names: string[]): Array<{ name: string; hex: string }> {
@@ -79,26 +80,26 @@ export function ingredientColors(names: string[]): Array<{ name: string; hex: st
   return Array.from(seen, ([name, hex]) => ({ name, hex }))
 }
 
-export const PASSIVE_KEYWORDS = /(chill|refrigerat|fridge|freeze|set|rest|rise|proof|marinat|cool|soak|vychlad|lednic|odpočin|kynout)/i
-export const OVEN_KEYWORDS = /(bake|roast|oven|broil|péct|trouba|upéct)/i
-export const STOVE_KEYWORDS = /(boil|simmer|fry|sauté|saute|sear|cook|melt|whisk over|caramel|vařit|smažit|restovat|rozpustit)/i
+export const PASSIVE_KEYWORDS = /(chill|refrigerat|fridge|freeze|set|rest|rise|proof|marinat|cool|soak|vychlad|chlad|lednic|odpočin|kyn|ztuhn|tuhn|mraz|přes noc)/i
+export const OVEN_KEYWORDS = /(bake|roast|oven|broil|péct|peč|trou|zapéc|zapeč|gril)/i
+export const STOVE_KEYWORDS = /(boil|simmer|fry|sauté|saute|sear|cook|melt|whisk over|caramel|vař|smaž|osmah|restuj|opeč|rozpus|karamel|probubl)/i
 
 /** Extracts a duration in minutes mentioned in a step, e.g. "bake for 25–30 minutes" → 28 */
 export function extractMinutes(text: string): number | undefined {
-  const t = text.toLowerCase()
-  let m = t.match(/(\d+(?:[.,]\d+)?)\s*(?:[-–]|to)\s*(\d+(?:[.,]\d+)?)\s*(hours?|hrs?|h|hod(?:in|iny)?|minutes?|mins?|min|minut)/)
+  const tt = text.toLowerCase()
+  let m = tt.match(/(\d+(?:[.,]\d+)?)\s*(?:[-–]|to)\s*(\d+(?:[.,]\d+)?)\s*(hours?|hrs?|h|hod(?:in|iny)?|minutes?|mins?|min|minut)/)
   if (m) {
     const a = Number(m[1].replace(',', '.'))
     const b = Number(m[2].replace(',', '.'))
     const v = (a + b) / 2
     return /^h|hod/.test(m[3]) ? Math.round(v * 60) : Math.round(v)
   }
-  m = t.match(/(\d+(?:[.,]\d+)?)\s*(hours?|hrs?|h\b|hod(?:in|iny|inu)?|minutes?|mins?|min\b|minut)/)
+  m = tt.match(/(\d+(?:[.,]\d+)?)\s*(hours?|hrs?|h\b|hod(?:in|iny|inu)?|minutes?|mins?|min\b|minut)/)
   if (m) {
     const v = Number(m[1].replace(',', '.'))
     return /^h|hod/.test(m[2]) ? Math.round(v * 60) : Math.round(v)
   }
-  if (/overnight|přes noc/.test(t)) return 8 * 60
+  if (/overnight|přes noc/.test(tt)) return 8 * 60
   return undefined
 }
 

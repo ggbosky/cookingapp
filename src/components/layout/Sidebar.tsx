@@ -8,6 +8,7 @@ import { useUI } from '@/stores/ui'
 import { cn } from '@/lib/utils'
 import { NAV } from './nav'
 import { NotificationsButton } from './Topbar'
+import { t } from '@/i18n'
 
 export function Logo({ collapsed }: { collapsed?: boolean }) {
   return (
@@ -31,7 +32,7 @@ export function Logo({ collapsed }: { collapsed?: boolean }) {
 export function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   const loc = useLocation()
   return (
-    <nav className="flex flex-col gap-5" aria-label="Main navigation">
+    <nav className="flex flex-col gap-5" aria-label={t('Main navigation')}>
       {NAV.map((g) => (
         <div key={g.label}>
           {!collapsed && <div className="eyebrow mb-1.5 px-3 !text-[10px] !text-faint">{g.label}</div>}
@@ -74,18 +75,18 @@ export function Sidebar() {
         {!collapsed && (
           <div className="flex items-center">
           <NotificationsButton />
-          <button onClick={() => saveSettings('prefs', { sidebarCollapsed: true })} className="rounded-md p-1.5 text-faint transition-colors hover:bg-paper-2 hover:text-ink" aria-label="Collapse sidebar" title="Collapse sidebar ([)">
+          <button onClick={() => saveSettings('prefs', { sidebarCollapsed: true })} className="rounded-md p-1.5 text-faint transition-colors hover:bg-paper-2 hover:text-ink" aria-label={t('Collapse sidebar')} title={t('Collapse sidebar ([)')}>
             <PanelLeftClose className="size-4" />
           </button>
           </div>
         )}
       </div>
       <div className={cn('px-3 pb-3', collapsed && 'px-2')}>
-        <button onClick={() => setPalette(true)} className={cn('flex h-9 w-full items-center gap-2 rounded-[10px] border border-line bg-white/70 px-3 text-left text-[13px] text-muted transition-colors hover:border-line-strong', collapsed && 'justify-center px-0')} aria-label="Search">
+        <button onClick={() => setPalette(true)} className={cn('flex h-9 w-full items-center gap-2 rounded-[10px] border border-line bg-white/70 px-3 text-left text-[13px] text-muted transition-colors hover:border-line-strong', collapsed && 'justify-center px-0')} aria-label={t('Search')}>
           <Search className="size-4 shrink-0" />
           {!collapsed && (
             <>
-              <span className="flex-1">Search…</span>
+              <span className="flex-1">{t('Search…')}</span>
               <Kbd>⌘K</Kbd>
             </>
           )}
@@ -98,17 +99,17 @@ export function Sidebar() {
         {collapsed ? (
           <>
             <NotificationsButton />
-            <button onClick={() => saveSettings('prefs', { sidebarCollapsed: false })} className="rounded-md p-2 text-faint hover:bg-paper-2 hover:text-ink" aria-label="Expand sidebar" title="Expand sidebar ([)">
+            <button onClick={() => saveSettings('prefs', { sidebarCollapsed: false })} className="rounded-md p-2 text-faint hover:bg-paper-2 hover:text-ink" aria-label={t('Expand sidebar')} title={t('Expand sidebar ([)')}>
               <PanelLeftOpen className="size-4" />
             </button>
-            <Avatar name={profile.name || 'Creator'} src={avatar} size={30} />
+            <Avatar name={profile.name || t('Creator')} src={avatar} size={30} />
           </>
         ) : (
           <NavLink to="/settings" className="flex items-center gap-2.5 rounded-[10px] p-1.5 transition-colors hover:bg-paper-2">
-            <Avatar name={profile.name || 'Creator'} src={avatar} size={32} />
+            <Avatar name={profile.name || t('Creator')} src={avatar} size={32} />
             <div className="min-w-0 leading-tight">
-              <div className="truncate text-[13px] font-semibold">{profile.name || 'Your studio'}</div>
-              <div className="truncate font-meta text-[11.5px] text-muted">{profile.instagram ? '@' + profile.instagram.replace(/^@/, '') : 'Set up your profile'}</div>
+              <div className="truncate text-[13px] font-semibold">{profile.name || t('Your studio')}</div>
+              <div className="truncate font-meta text-[11.5px] text-muted">{profile.instagram ? '@' + profile.instagram.replace(/^@/, '') : t('Set up your profile')}</div>
             </div>
           </NavLink>
         )}

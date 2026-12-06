@@ -6,6 +6,7 @@ import { BrandTab } from './BrandTab'
 import { AITab } from './AITab'
 import { DataTab } from './DataTab'
 import { AboutTab } from './AboutTab'
+import { t } from '@/i18n'
 
 const TABS = ['profile', 'preferences', 'brand', 'ai', 'data', 'about'] as const
 type Tab = (typeof TABS)[number]
@@ -16,14 +17,14 @@ export default function Settings() {
   const tab: Tab = TABS.includes(raw) ? raw : 'profile'
   return (
     <PageContainer>
-      <PageHeader eyebrow="System" title="Settings" description="Changes save automatically. Everything is stored in this browser only." />
+      <PageHeader eyebrow={t('System')} title={t('Settings')} description={t('Changes save automatically. Everything is stored in this browser only.')} />
       <Tabs className="mb-8" value={tab} onChange={(v) => setParams({ tab: v }, { replace: true })} tabs={[
-        { value: 'profile', label: 'Profile', icon: <User /> },
-        { value: 'preferences', label: 'Preferences', icon: <SlidersHorizontal /> },
-        { value: 'brand', label: 'Brand kit', icon: <Brush /> },
-        { value: 'ai', label: 'AI', icon: <Bot /> },
-        { value: 'data', label: 'Data & privacy', icon: <Database /> },
-        { value: 'about', label: 'About', icon: <Info /> },
+        { value: 'profile', label: t('Profile'), icon: <User /> },
+        { value: 'preferences', label: t('Preferences'), icon: <SlidersHorizontal /> },
+        { value: 'brand', label: t('Brand kit'), icon: <Brush /> },
+        { value: 'ai', label: t('AI'), icon: <Bot /> },
+        { value: 'data', label: t('Data & privacy'), icon: <Database /> },
+        { value: 'about', label: t('About'), icon: <Info /> },
       ]} />
       {tab === 'profile' && <ProfileTab />}
       {tab === 'preferences' && <PreferencesTab />}
@@ -36,5 +37,5 @@ export default function Settings() {
 }
 
 export function SaveState({ status }: { status: 'saved' | 'pending' | 'error' }) {
-  return <span className="font-meta text-[11.5px] text-muted">{status === 'saved' ? 'All changes saved' : status === 'pending' ? 'Saving…' : 'Not saved'}</span>
+  return <span className="font-meta text-[11.5px] text-muted">{status === 'saved' ? t('All changes saved') : status === 'pending' ? t('Saving…') : t('Not saved')}</span>
 }

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { IconButton } from './primitives'
+import { t } from '@/i18n'
 
 function useLockScroll(open: boolean) {
   useEffect(() => {
@@ -58,7 +59,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
                   {title && <h2 className="display text-[26px] text-ink">{title}</h2>}
                   {description && <p className="mt-1 text-[13px] text-muted">{description}</p>}
                 </div>
-                <IconButton label="Close" size="sm" onClick={onClose}>
+                <IconButton label={t('Close')} size="sm" onClick={onClose}>
                   <X className="size-4" />
                 </IconButton>
               </div>
@@ -94,7 +95,7 @@ export function Drawer({ open, onClose, title, children, footer, width = 460, ey
                 {eyebrow && <div className="eyebrow mb-1">{eyebrow}</div>}
                 {title && <h2 className="display text-[24px]">{title}</h2>}
               </div>
-              <IconButton label="Close" size="sm" onClick={onClose}>
+              <IconButton label={t('Close')} size="sm" onClick={onClose}>
                 <X className="size-4" />
               </IconButton>
             </div>
@@ -195,8 +196,8 @@ export function Popover({ trigger, children, align = 'right', width = 320 }: { t
     }
     place()
     const h = (e: MouseEvent) => {
-      const t = e.target as Node
-      if (!anchor.current?.contains(t) && !panel.current?.contains(t)) setOpen(false)
+      const tt = e.target as Node
+      if (!anchor.current?.contains(tt) && !panel.current?.contains(tt)) setOpen(false)
     }
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
     document.addEventListener('mousedown', h)

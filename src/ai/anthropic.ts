@@ -10,11 +10,12 @@ import { categorizeIngredient, extractMinutes, extractTempC } from '@/lib/food'
 import { nowIso, uid } from '@/lib/utils'
 import { localProvider } from './local/provider'
 import type { AIContext, AIProvider, ChatInput, ChatReply } from './types'
+import { lang, t } from '@/i18n'
 
 export const ANTHROPIC_MODELS = [
-  { id: 'claude-opus-5-5', label: 'Claude Opus 5.5 (recommended)' },
-  { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5 (faster)' },
-  { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 (fastest, lowest cost)' },
+  { id: 'claude-opus-5-5', label: t('Claude Opus 5.5 (recommended)') },
+  { id: 'claude-sonnet-5-5', label: t('Claude Sonnet 5.5 (faster)') },
+  { id: 'claude-haiku-5-5', label: t('Claude Haiku 5.5 (fastest, lowest cost)') },
 ]
 
 function contextSummary(ctx: AIContext) {
@@ -44,14 +45,15 @@ ${perf || '(no results recorded yet — do not invent numbers)'}`
 
 const SYSTEM = `You are the AI Creative Director inside Cookflow Studio, a personal studio app for a food content creator who makes Instagram Reels and short cooking videos.
 Be concrete, practical and specific to the creator's data. Never invent performance numbers or claim to have watched videos you were not given.
-When you propose recipes, give exact quantities in metric units and flag that times, temperatures and food safety must be verified by test-cooking.`
+When you propose recipes, give exact quantities in metric units and flag that times, temperatures and food safety must be verified by test-cooking.
+${lang === 'cs' ? 'The app interface is in Czech: write every human-readable text value (titles, steps, notes, replies) in natural Czech, but keep JSON keys and enum values exactly as specified in English.' : 'Write all human-readable text in English.'}`
 
 function extractJson(text: string) {
   const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/)
   const raw = fence ? fence[1] : text
   const start = raw.search(/[[{]/)
   const end = Math.max(raw.lastIndexOf('}'), raw.lastIndexOf(']'))
-  if (start < 0 || end < 0) throw new Error('The model did not return JSON.')
+  if (start < 0 || end < 0) throw new Error(t('The model did not return JSON.'))
   return JSON.parse(raw.slice(start, end + 1))
 }
 
@@ -78,13 +80,13 @@ export class AnthropicProvider implements AIProvider {
         output_config: { effort: 'medium' },
         messages: [...history, { role: 'user', content }],
       } as Anthropic.MessageCreateParamsNonStreaming)
-      if (res.stop_reason === 'refusal') throw new Error('The model declined this request.')
+      if (res.stop_reason === 'refusal') throw new Error(t('The model declined this request.'))
       return res.content.map((b) => (b.type === 'text' ? b.text : '')).join('').trim()
     } catch (e) {
-      if (e instanceof Anthropic.AuthenticationError) throw new Error('Invalid Anthropic API key — check Settings → AI.')
-      if (e instanceof Anthropic.RateLimitError) throw new Error('Rate limited by Anthropic — wait a moment and try again.')
-      if (e instanceof Anthropic.APIConnectionError) throw new Error('Could not reach the Anthropic API — are you offline?')
-      if (e instanceof Anthropic.APIError) throw new Error(`Anthropic API error ${e.status ?? ''}: ${e.message}`)
+      if (e instanceof Anthropic.AuthenticationError) throw new Error(t('Invalid Anthropic API key — check Settings → AI.'))
+      if (e instanceof Anthropic.RateLimitError) throw new Error(t('Rate limited by Anthropic — wait a moment and try again.'))
+      if (e instanceof Anthropic.APIConnectionError) throw new Error(t('Could not reach the Anthropic API — are you offline?'))
+      if (e instanceof Anthropic.APIError) throw new Error(t('Anthropic API error {status}: {message}', { status: e.status ?? '', message: e.message }))
       throw e
     }
   }
@@ -100,7 +102,7 @@ export class AnthropicProvider implements AIProvider {
         last = e
       }
     }
-    throw new Error('The AI response could not be validated. ' + (last instanceof Error ? last.message.slice(0, 200) : ''))
+    throw new Error(t('The AI response could not be validated.') + ' ' + (last instanceof Error ? last.message.slice(0, 200) : ''))
   }
 
   async generateText(prompt: string, ctx: AIContext) {
@@ -142,7 +144,7 @@ export class AnthropicProvider implements AIProvider {
     return {
       title: d.title, description: d.description, categories: [brief.category], servings: d.servings, prepMin: d.prepMin, cookMin: d.cookMin, restMin: d.restMin, difficulty: d.difficulty,
       ingredients: d.ingredients.map((i) => ({ id: uid('ing'), name: i.name, quantity: i.quantity, unit: i.unit, note: i.note, group: i.group, category: categorizeIngredient(i.name) })),
-      steps: d.steps.map((t) => ({ id: uid('stp'), text: t, durationMin: extractMinutes(t), tempC: extractTempC(t) })),
+      steps: d.steps.map((tt) => ({ id: uid('stp'), text: tt, durationMin: extractMinutes(tt), tempC: extractTempC(tt) })),
       tips: d.tips, substitutions: d.substitutions, tags: d.tags,
       notes: `Generated by ${this.label}. AI recipes are suggestions — verify quantities, times, temperatures and food safety by test-cooking before filming.`,
     }

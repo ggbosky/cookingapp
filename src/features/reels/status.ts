@@ -1,4 +1,5 @@
 import type { ContentStatus } from '@/data/schema'
+import { t } from '@/i18n'
 
 export const STATUS_TONE: Record<ContentStatus, 'neutral' | 'sage' | 'clay' | 'honey' | 'rose' | 'sky' | 'ink' | 'outline'> = {
   idea: 'outline',
@@ -13,13 +14,13 @@ export const STATUS_TONE: Record<ContentStatus, 'neutral' | 'sage' | 'clay' | 'h
 }
 
 export const STATUS_LABEL: Record<ContentStatus, string> = {
-  idea: 'Idea',
-  planned: 'Planned',
-  shopping: 'Shopping',
-  ready_to_film: 'Ready to film',
-  filming: 'Filming',
-  editing: 'Editing',
-  review: 'Review',
-  ready_to_publish: 'Ready to publish',
-  published: 'Published',
+  idea: t('Idea'),
+  planned: t('Planned'),
+  shopping: t('Shopping'),
+  ready_to_film: t('Ready to film'),
+  filming: t('Filming'),
+  editing: t('Editing'),
+  review: t('Review'),
+  ready_to_publish: t('Ready to publish'),
+  published: t('Published'),
 }

@@ -1,3 +1,4 @@
+import { dndAccessibility } from '@/components/shared/dnd'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { addDays, addMonths, addWeeks, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameMonth, startOfMonth, startOfWeek, subMonths, subWeeks } from 'date-fns'
@@ -13,6 +14,7 @@ import { confirmDialog, toast } from '@/stores/ui'
 import { STATUS_LABEL, STATUS_TONE } from '@/features/reels/status'
 import { CreateReelModal } from '@/features/reels/CreateReelModal'
 import { BatchPlanner } from './BatchPlanner'
+import { t } from '@/i18n'
 
 interface Item { id: string; date: string; label: string; kind: 'film' | 'publish' | 'deadline' | 'event'; tone: string; to?: string; reel?: ReelProject; event?: CalendarEvent; isDemo?: boolean; time?: string; done?: boolean }
 
@@ -28,8 +30,8 @@ export default function Planner() {
   const tab = (params.get('tab') as 'calendar' | 'batch') ?? 'calendar'
   return (
     <PageContainer wide>
-      <PageHeader eyebrow="Organize" title="Content Planner" description="Filming days, publishing dates, deadlines and batch-cooking days in one calendar." />
-      <Tabs className="mb-6" value={tab} onChange={(v) => setParams(v === 'calendar' ? {} : { tab: v }, { replace: true })} tabs={[{ value: 'calendar', label: 'Calendar' }, { value: 'batch', label: 'Batch filming day' }]} />
+      <PageHeader eyebrow={t('Organize')} title={t('Content Planner')} description={t('Filming days, publishing dates, deadlines and batch-cooking days in one calendar.')} />
+      <Tabs className="mb-6" value={tab} onChange={(v) => setParams(v === 'calendar' ? {} : { tab: v }, { replace: true })} tabs={[{ value: 'calendar', label: t('Calendar') }, { value: 'batch', label: t('Batch filming day') }]} />
       {tab === 'calendar' ? <CalendarView /> : <BatchPlanner />}
     </PageContainer>
   )
@@ -81,8 +83,8 @@ function CalendarView() {
     else if (item.kind === 'publish' && item.reel) await repo.update('reels', item.reel.id, { publishDate: target })
     else if (item.kind === 'deadline' && item.reel) await repo.update('reels', item.reel.id, { deadline: target })
     else if (item.event) await repo.update('events', item.event.id, { date: target })
-    else return toast.info('Change this date in the collaboration')
-    toast.success(`Moved to ${fmtDate(target, 'EEE d MMM')}`)
+    else return toast.info(t('Change this date in the collaboration'))
+    toast.success(t('Moved to {date}', { date: fmtDate(target, 'EEE d MMM') }))
   }
 
   const days = useMemo(() => {
@@ -94,7 +96,7 @@ function CalendarView() {
   const open = (i: Item) => (i.event ? setEditEvent(i.event) : i.to && nav(i.to))
 
   const saveEvent = async () => {
-    if (!editEvent?.title?.trim() || !editEvent.date) return toast.error('Title and date are required')
+    if (!editEvent?.title?.trim() || !editEvent.date) return toast.error(t('Title and date are required'))
     const data = { title: editEvent.title.trim(), date: editEvent.date, time: editEvent.time || undefined, type: editEvent.type ?? 'other', notes: editEvent.notes ?? '', done: !!editEvent.done, reelId: editEvent.reelId, collaborationId: editEvent.collaborationId }
     if (editEvent.id) await repo.update('events', editEvent.id, data)
     else await repo.create('events', data)
@@ -106,32 +108,32 @@ function CalendarView() {
       <div className="mb-5 flex flex-wrap items-center gap-3">
         {view !== 'agenda' && view !== 'board' && (
           <div className="flex items-center gap-1">
-            <IconButton label="Previous" onClick={() => move(-1)}><ChevronLeft /></IconButton>
-            <Button size="sm" variant="ghost" onClick={() => setCursor(new Date())}>Today</Button>
-            <IconButton label="Next" onClick={() => move(1)}><ChevronRight /></IconButton>
-            <h2 className="ml-2 font-display text-[22px] sm:text-[28px]">{view === 'week' ? `Week of ${format(days[0], 'd MMM yyyy')}` : format(cursor, 'MMMM yyyy')}</h2>
+            <IconButton label={t('Previous')} onClick={() => move(-1)}><ChevronLeft /></IconButton>
+            <Button size="sm" variant="ghost" onClick={() => setCursor(new Date())}>{t('Today')}</Button>
+            <IconButton label={t('Next')} onClick={() => move(1)}><ChevronRight /></IconButton>
+            <h2 className="ml-2 font-display text-[22px] sm:text-[28px]">{view === 'week' ? t('Week of {date}', { date: fmtDate(days[0], 'd MMM yyyy') }) : fmtDate(cursor, 'MMMM yyyy')}</h2>
           </div>
         )}
         <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
-          <Segmented size="sm" value={view} onChange={(v) => saveSettings('prefs', { plannerView: v })} options={[{ value: 'month', label: 'Month' }, { value: 'week', label: 'Week' }, { value: 'agenda', label: 'Agenda' }, { value: 'board', label: 'Board' }]} />
-          <Button size="sm" icon={<Plus />} onClick={() => setEditEvent({ date: today, type: 'other', done: false, notes: '' })}>Event</Button>
-          <Button size="sm" variant="primary" icon={<Clapperboard />} onClick={() => setNewReelDate(today)}>Plan reel</Button>
+          <Segmented size="sm" value={view} onChange={(v) => saveSettings('prefs', { plannerView: v })} options={[{ value: 'month', label: t('Month') }, { value: 'week', label: t('Week') }, { value: 'agenda', label: t('Agenda') }, { value: 'board', label: t('Board view') }]} />
+          <Button size="sm" icon={<Plus />} onClick={() => setEditEvent({ date: today, type: 'other', done: false, notes: '' })}>{t('Event')}</Button>
+          <Button size="sm" variant="primary" icon={<Clapperboard />} onClick={() => setNewReelDate(today)}>{t('Plan reel')}</Button>
         </div>
       </div>
       <div className="mb-4 flex flex-wrap gap-3 font-meta text-[11.5px] text-muted">
-        {(['film', 'publish', 'deadline', 'event'] as const).map((k) => <span key={k} className="inline-flex items-center gap-1.5"><span className={cn('size-2.5 rounded-sm border', KIND_STYLE[k])} />{k === 'film' ? 'Filming' : k === 'publish' ? 'Publishing' : k === 'deadline' ? 'Deadline' : 'Event'}</span>)}
-        <span className="ml-auto">Drag items to reschedule</span>
+        {(['film', 'publish', 'deadline', 'event'] as const).map((k) => <span key={k} className="inline-flex items-center gap-1.5"><span className={cn('size-2.5 rounded-sm border', KIND_STYLE[k])} />{k === 'film' ? t('Filming') : k === 'publish' ? t('Publishing') : k === 'deadline' ? t('Deadline') : t('Event')}</span>)}
+        <span className="ml-auto">{t('Drag items to reschedule')}</span>
       </div>
 
-      <DndContext sensors={sensors} onDragEnd={onDragEnd}>
+      <DndContext accessibility={dndAccessibility} sensors={sensors} onDragEnd={onDragEnd}>
         {view === 'month' || view === 'week' ? (
           <div className="overflow-hidden rounded-[16px] border border-line bg-white">
-            <div className="grid grid-cols-7 border-b border-line bg-paper-2/50">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <div key={d} className="px-3 py-2 font-meta text-[11px] font-bold tracking-wide text-muted uppercase">{d}</div>)}</div>
+            <div className="grid grid-cols-7 border-b border-line bg-paper-2/50">{[t('Mon'), t('Tue'), t('Wed'), t('Thu'), t('Fri'), t('Sat'), t('Sun')].map((d) => <div key={d} className="px-3 py-2 font-meta text-[11px] font-bold tracking-wide text-muted uppercase">{d}</div>)}</div>
             <div className="grid grid-cols-7">
               {days.map((d) => {
                 const iso = format(d, 'yyyy-MM-dd')
                 return (
-                  <DayCell key={iso} iso={iso} dim={view === 'month' && !isSameMonth(d, cursor)} today={iso === today} tall={view === 'week'} label={format(d, view === 'week' ? 'EEE d' : 'd')} onAdd={() => setDayMenu(iso)}>
+                  <DayCell key={iso} iso={iso} dim={view === 'month' && !isSameMonth(d, cursor)} today={iso === today} tall={view === 'week'} label={fmtDate(d, view === 'week' ? 'EEE d' : 'd')} onAdd={() => setDayMenu(iso)}>
                     {(byDay.get(iso) ?? []).map((i) => <ItemChip key={i.id} item={i} onOpen={() => open(i)} />)}
                   </DayCell>
                 )
@@ -147,27 +149,27 @@ function CalendarView() {
 
       <Modal open={!!dayMenu} onClose={() => setDayMenu(null)} title={dayMenu ? fmtDate(dayMenu, 'EEEE d MMMM') : ''} size="sm">
         <div className="grid gap-2">
-          <Button className="justify-start" icon={<Clapperboard />} onClick={() => { setNewReelDate(dayMenu); setDayMenu(null) }}>Plan a reel to publish this day</Button>
-          <Button className="justify-start" icon={<CalendarDays />} onClick={() => { setEditEvent({ date: dayMenu!, type: 'other', done: false, notes: '' }); setDayMenu(null) }}>Add an event</Button>
+          <Button className="justify-start" icon={<Clapperboard />} onClick={() => { setNewReelDate(dayMenu); setDayMenu(null) }}>{t('Plan a reel to publish this day')}</Button>
+          <Button className="justify-start" icon={<CalendarDays />} onClick={() => { setEditEvent({ date: dayMenu!, type: 'other', done: false, notes: '' }); setDayMenu(null) }}>{t('Add an event')}</Button>
           {reels.filter((r) => !r.filmingDate && r.status !== 'published').length > 0 && (
-            <Field label="Schedule filming for an existing reel">
-              <Select value="" onChange={async (e) => { if (e.target.value) { await repo.update('reels', e.target.value, { filmingDate: dayMenu! }); toast.success('Filming scheduled'); setDayMenu(null) } }} options={[{ value: '', label: 'Choose reel…' }, ...reels.filter((r) => !r.filmingDate && r.status !== 'published').map((r) => ({ value: r.id, label: r.title }))]} />
+            <Field label={t('Schedule filming for an existing reel')}>
+              <Select value="" onChange={async (e) => { if (e.target.value) { await repo.update('reels', e.target.value, { filmingDate: dayMenu! }); toast.success(t('Filming scheduled')); setDayMenu(null) } }} options={[{ value: '', label: t('Choose reel…') }, ...reels.filter((r) => !r.filmingDate && r.status !== 'published').map((r) => ({ value: r.id, label: r.title }))]} />
             </Field>
           )}
         </div>
       </Modal>
-      <Modal open={!!editEvent} onClose={() => setEditEvent(null)} title={editEvent?.id ? 'Edit event' : 'New event'} footer={<div className="flex w-full justify-between">{editEvent?.id ? <Button variant="ghost" icon={<Trash2 />} onClick={async () => { if (await confirmDialog({ title: 'Delete event?', confirmLabel: 'Delete', tone: 'danger' })) { await repo.remove('events', editEvent.id!); setEditEvent(null) } }}>Delete</Button> : <span />}<div className="flex gap-2"><Button variant="ghost" onClick={() => setEditEvent(null)}>Cancel</Button><Button variant="primary" onClick={saveEvent}>Save</Button></div></div>}>
+      <Modal open={!!editEvent} onClose={() => setEditEvent(null)} title={editEvent?.id ? t('Edit event') : t('New event')} footer={<div className="flex w-full justify-between">{editEvent?.id ? <Button variant="ghost" icon={<Trash2 />} onClick={async () => { if (await confirmDialog({ title: t('Delete event?'), confirmLabel: t('Delete'), tone: 'danger' })) { await repo.remove('events', editEvent.id!); setEditEvent(null) } }}>{t('Delete')}</Button> : <span />}<div className="flex gap-2"><Button variant="ghost" onClick={() => setEditEvent(null)}>{t('Cancel')}</Button><Button variant="primary" onClick={saveEvent}>{t('Save')}</Button></div></div>}>
         {editEvent && (
           <div className="grid gap-4">
-            <Field label="Title" required><Input autoFocus value={editEvent.title ?? ''} onChange={(e) => setEditEvent({ ...editEvent, title: e.target.value })} /></Field>
+            <Field label={t('Title')} required><Input autoFocus value={editEvent.title ?? ''} onChange={(e) => setEditEvent({ ...editEvent, title: e.target.value })} /></Field>
             <div className="grid grid-cols-3 gap-3">
-              <Field label="Date" required><Input type="date" value={editEvent.date ?? ''} onChange={(e) => setEditEvent({ ...editEvent, date: e.target.value })} /></Field>
-              <Field label="Time"><Input type="time" value={editEvent.time ?? ''} onChange={(e) => setEditEvent({ ...editEvent, time: e.target.value })} /></Field>
-              <Field label="Type"><Select value={editEvent.type ?? 'other'} onChange={(e) => setEditEvent({ ...editEvent, type: e.target.value as CalendarEvent['type'] })} options={['filming', 'publish', 'deadline', 'shopping', 'collab', 'other'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} /></Field>
+              <Field label={t('Date')} required><Input type="date" value={editEvent.date ?? ''} onChange={(e) => setEditEvent({ ...editEvent, date: e.target.value })} /></Field>
+              <Field label={t('Time')}><Input type="time" value={editEvent.time ?? ''} onChange={(e) => setEditEvent({ ...editEvent, time: e.target.value })} /></Field>
+              <Field label={t('Type')}><Select value={editEvent.type ?? 'other'} onChange={(e) => setEditEvent({ ...editEvent, type: e.target.value as CalendarEvent['type'] })} options={['filming', 'publish', 'deadline', 'shopping', 'collab', 'other'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} /></Field>
             </div>
-            <Field label="Related reel"><Select value={editEvent.reelId ?? ''} onChange={(e) => setEditEvent({ ...editEvent, reelId: e.target.value || undefined })} options={[{ value: '', label: 'None' }, ...reels.map((r) => ({ value: r.id, label: r.title }))]} /></Field>
-            <Field label="Notes"><Textarea rows={3} value={editEvent.notes ?? ''} onChange={(e) => setEditEvent({ ...editEvent, notes: e.target.value })} /></Field>
-            <Checkbox checked={!!editEvent.done} onChange={(v) => setEditEvent({ ...editEvent, done: v })} label="Done" />
+            <Field label={t('Related reel')}><Select value={editEvent.reelId ?? ''} onChange={(e) => setEditEvent({ ...editEvent, reelId: e.target.value || undefined })} options={[{ value: '', label: t('None') }, ...reels.map((r) => ({ value: r.id, label: r.title }))]} /></Field>
+            <Field label={t('Notes')}><Textarea rows={3} value={editEvent.notes ?? ''} onChange={(e) => setEditEvent({ ...editEvent, notes: e.target.value })} /></Field>
+            <Checkbox checked={!!editEvent.done} onChange={(v) => setEditEvent({ ...editEvent, done: v })} label={t('Done')} />
           </div>
         )}
       </Modal>
@@ -182,7 +184,7 @@ function DayCell({ iso, dim, today, tall, label, onAdd, children }: { iso: strin
     <div ref={setNodeRef} className={cn('group min-h-[118px] border-r border-b border-line p-1.5 [&:nth-child(7n)]:border-r-0', tall && 'min-h-[420px]', dim && 'bg-paper/60', isOver && 'bg-sage-light/50')}>
       <div className="mb-1 flex items-center justify-between px-1">
         <span className={cn('num font-meta text-[12px] font-semibold', today ? 'flex size-6 items-center justify-center rounded-full bg-ink text-paper' : dim ? 'text-faint' : 'text-ink-2')}>{label}</span>
-        <button onClick={onAdd} className="rounded p-0.5 text-faint opacity-0 group-hover:opacity-100 hover:text-ink focus:opacity-100" aria-label={`Add on ${iso}`}><Plus className="size-3.5" /></button>
+        <button onClick={onAdd} className="rounded p-0.5 text-faint opacity-0 group-hover:opacity-100 hover:text-ink focus:opacity-100" aria-label={t('Add on {date}', { date: fmtDate(iso) })}><Plus className="size-3.5" /></button>
       </div>
       <div className="space-y-1">{children}</div>
     </div>
@@ -204,7 +206,7 @@ function Agenda({ items, onOpen }: { items: Item[]; onOpen: (i: Item) => void })
   const upcoming = items.filter((i) => i.date >= today && i.date <= format(addDays(new Date(), 60), 'yyyy-MM-dd')).sort((a, b) => a.date.localeCompare(b.date))
   const groups = new Map<string, Item[]>()
   for (const i of upcoming) groups.set(i.date, [...(groups.get(i.date) ?? []), i])
-  if (upcoming.length === 0) return <EmptyState icon={<CalendarDays />} title="Nothing in the next 60 days" description="Plan a reel or add an event." />
+  if (upcoming.length === 0) return <EmptyState icon={<CalendarDays />} title={t('Nothing in the next 60 days')} description={t('Plan a reel or add an event.')} />
   return (
     <div className="space-y-6">
       {[...groups].map(([date, list]) => (
@@ -213,7 +215,7 @@ function Agenda({ items, onOpen }: { items: Item[]; onOpen: (i: Item) => void })
           <div className="space-y-2">
             {list.map((i) => (
               <button key={i.id} onClick={() => onOpen(i)} className="surface flex w-full items-center gap-3 p-3 text-left hover:border-line-strong">
-                <span className={cn('rounded-md border px-2 py-0.5 font-meta text-[11px] font-bold', KIND_STYLE[i.kind])}>{i.kind === 'film' ? 'Film' : i.kind === 'publish' ? 'Publish' : i.kind === 'deadline' ? 'Deadline' : i.time ?? 'Event'}</span>
+                <span className={cn('rounded-md border px-2 py-0.5 font-meta text-[11px] font-bold', KIND_STYLE[i.kind])}>{i.kind === 'film' ? t('Film') : i.kind === 'publish' ? t('Publish') : i.kind === 'deadline' ? t('Deadline') : i.time ?? t('Event')}</span>
                 <span className={cn('flex-1 text-[14px]', i.done && 'line-through opacity-60')}>{i.label}</span>
                 {i.isDemo && <DemoBadge />}
                 {i.reel && <Badge tone={STATUS_TONE[i.reel.status]}>{STATUS_LABEL[i.reel.status]}</Badge>}
@@ -250,7 +252,7 @@ function BoardCard({ reel }: { reel: ReelProject }) {
   return (
     <div ref={setNodeRef} {...attributes} {...listeners} onClick={() => nav(`/reels/${reel.id}`)} style={transform ? { transform: `translate(${transform.x}px, ${transform.y}px)` } : undefined} className={cn('surface cursor-grab p-3 active:cursor-grabbing', isDragging && 'z-20 shadow-[var(--shadow-pop)]')}>
       <div className="text-[13px] font-medium leading-snug">{reel.title}</div>
-      <div className="mt-1 font-meta text-[11px] text-muted">{reel.publishDate ? `Publish ${fmtDate(reel.publishDate, 'd MMM')}` : 'No date'}</div>
+      <div className="mt-1 font-meta text-[11px] text-muted">{reel.publishDate ? t('Publish {date}', { date: fmtDate(reel.publishDate, 'd MMM') }) : t('No date')}</div>
       {reel.isDemo && <DemoBadge className="mt-1.5" />}
     </div>
   )

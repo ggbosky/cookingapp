@@ -40,7 +40,7 @@ const FOOD_EMOJI: Array<[RegExp, string]> = [
 const GENERIC_EMOJI = ['✨', '🤍', '😍', '👩‍🍳', '🔥', '🍽️']
 
 export function hashtagsFor(r: Recipe, brand: BrandKit, n: number, lang: 'en' | 'cs') {
-  const base = r.tags.map((t) => '#' + normalize(t).replace(/[^a-z0-9]/g, ''))
+  const base = r.tags.map((tt) => '#' + normalize(tt).replace(/[^a-z0-9]/g, ''))
   const cat = r.categories.map((c) => '#' + c)
   const ings = keyIngredients(r, 3).map((i) => '#' + normalize(i).replace(/[^a-z0-9]/g, ''))
   const title = '#' + normalize(r.title).replace(/[^a-z0-9]/g, '')
@@ -50,7 +50,7 @@ export function hashtagsFor(r: Recipe, brand: BrandKit, n: number, lang: 'en' | 
 
 export function buildCaption(r: Recipe, o: CaptionOptions, profile: UserProfile, brand: BrandKit, fmtUnits: 'metric' | 'us' = 'metric') {
   const rnd = seeded(r.id + o.tone + o.language + o.length + o.cta)
-  const t = T[o.language]
+  const tt = T[o.language]
   const [k1 = '', k2 = ''] = keyIngredients(r, 2)
   const fill = (s: string) =>
     s
@@ -68,24 +68,24 @@ export function buildCaption(r: Recipe, o: CaptionOptions, profile: UserProfile,
   const emojiCount = ws && o.useWritingStyle ? Math.round(ws.emojiPerCaption) : o.emojiCount
   const emoji = (i: number) => (i < emojiCount ? ' ' + pool[i % pool.length] : '')
 
-  let opener = fill(pick(t.open[o.tone], rnd))
+  let opener = fill(pick(tt.open[o.tone], rnd))
   if (ws?.commonOpeners?.[0] && rnd() > 0.5) opener = `${ws.commonOpeners[0]} ${opener.charAt(0).toLowerCase()}${opener.slice(1)}`
   const parts: string[] = [opener + emoji(0)]
   const bodyCount = o.length === 'short' ? 0 : o.length === 'medium' ? 1 : 2
-  const body = t.body.slice().sort(() => rnd() - 0.5).slice(0, bodyCount).map(fill)
+  const body = tt.body.slice().sort(() => rnd() - 0.5).slice(0, bodyCount).map(fill)
   if (body.length) parts.push(body.join(' ') + emoji(1))
   if (o.includeIngredients) {
-    parts.push([fill(t.ingredients), ...r.ingredients.map((i) => `• ${[formatIngredientAmount(i.quantity, i.unit, fmtUnits), i.name].filter(Boolean).join(' ')}`)].join('\n'))
+    parts.push([fill(tt.ingredients), ...r.ingredients.map((i) => `• ${[formatIngredientAmount(i.quantity, i.unit, fmtUnits), i.name].filter(Boolean).join(' ')}`)].join('\n'))
   }
   if (o.includeMethod) {
-    parts.push([t.method, ...r.steps.map((s, i) => `${i + 1}. ${s.text}`)].join('\n'))
+    parts.push([tt.method, ...r.steps.map((s, i) => `${i + 1}. ${s.text}`)].join('\n'))
   }
-  parts.push(fill(t.cta[o.cta]) + emoji(2))
+  parts.push(fill(tt.cta[o.cta]) + emoji(2))
   const signOff = brand.signOff || ws?.commonClosers?.[0]
   if (signOff && o.length !== 'short') parts.push(signOff)
   const tags = hashtagsFor(r, brand, o.hashtagCount, o.language)
   const sep = ws ? (ws.usesLineBreaks ? '\n\n' : ' ') : '\n\n'
   const text = parts.join(sep) + (tags.length ? '\n\n' + tags.join(' ') : '')
-  const short = `${opener}${emoji(0)} ${fill(t.cta[o.cta])}`
+  const short = `${opener}${emoji(0)} ${fill(tt.cta[o.cta])}`
   return { text, short, hashtags: tags, language: o.language, tone: o.tone }
 }

@@ -3,6 +3,7 @@ import { createHashRouter, Navigate, Outlet, useRouteError, Link } from 'react-r
 import { AppShell, GlobalLayer } from '@/components/layout/AppShell'
 import { useLoaded, useSettings } from '@/data/store'
 import { Spinner } from '@/components/ui'
+import { t } from '@/i18n'
 
 const Dashboard = lazy(() => import('@/features/dashboard/Dashboard'))
 const Onboarding = lazy(() => import('@/features/onboarding/Onboarding'))
@@ -41,6 +42,7 @@ function Loading() {
 const page = (node: ReactNode) => <Suspense fallback={<Loading />}>{node}</Suspense>
 
 /** Redirects first-time users to onboarding once settings have loaded. */
+
 function Gate() {
   const loaded = useLoaded('settings')
   const profile = useSettings('profile')
@@ -65,11 +67,11 @@ function RouteError() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-paper p-8 text-center">
       <div className="max-w-[460px]">
-        <div className="eyebrow mb-2">Error</div>
-        <h1 className="display text-[38px]">This page hit a problem.</h1>
-        <p className="mt-2 text-[13.5px] text-muted">{String(err?.message ?? err?.statusText ?? 'Unknown error')}</p>
-        <p className="mt-1 text-[12.5px] text-muted">Your data is stored locally and has not been affected.</p>
-        <Link to="/" className="mt-5 inline-flex h-10 items-center rounded-full bg-ink px-5 font-meta text-[13px] font-semibold text-paper">Back to dashboard</Link>
+        <div className="eyebrow mb-2">{t('Error')}</div>
+        <h1 className="display text-[38px]">{t('This page hit a problem.')}</h1>
+        <p className="mt-2 text-[13.5px] text-muted">{String(err?.message ?? err?.statusText ?? t('Unknown error'))}</p>
+        <p className="mt-1 text-[12.5px] text-muted">{t('Your data is stored locally and has not been affected.')}</p>
+        <Link to="/" className="mt-5 inline-flex h-10 items-center rounded-full bg-ink px-5 font-meta text-[13px] font-semibold text-paper">{t('Back to dashboard')}</Link>
       </div>
     </div>
   )
@@ -80,9 +82,9 @@ function NotFound() {
     <div className="flex min-h-[70vh] items-center justify-center p-8 text-center">
       <div>
         <div className="eyebrow mb-2">404</div>
-        <h1 className="display text-[40px]">Nothing cooking here.</h1>
-        <p className="mt-2 text-[13.5px] text-muted">The page you are looking for doesn’t exist or was deleted.</p>
-        <Link to="/" className="mt-5 inline-flex h-10 items-center rounded-full bg-ink px-5 font-meta text-[13px] font-semibold text-paper">Go to dashboard</Link>
+        <h1 className="display text-[40px]">{t('Nothing cooking here.')}</h1>
+        <p className="mt-2 text-[13.5px] text-muted">{t('The page you are looking for doesn’t exist or was deleted.')}</p>
+        <Link to="/" className="mt-5 inline-flex h-10 items-center rounded-full bg-ink px-5 font-meta text-[13px] font-semibold text-paper">{t('Go to dashboard')}</Link>
       </div>
     </div>
   )

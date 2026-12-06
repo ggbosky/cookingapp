@@ -8,12 +8,13 @@ import { toast } from '@/stores/ui'
 import { cn, matches } from '@/lib/utils'
 import { AssetImage, FileDrop } from './media'
 import { DemoBadge } from './badges'
+import { t, tn } from '@/i18n'
 
 export function RecipeCover({ recipe, className, rounded = true }: { recipe: Pick<Recipe, 'title' | 'coverAssetId'>; className?: string; rounded?: boolean }) {
   return <AssetImage assetId={recipe.coverAssetId} label={recipe.title} className={cn(rounded && 'rounded-[12px]', className)} alt={recipe.title} />
 }
 
-export function RecipePicker({ open, onClose, onPick, multiple, initial = [], title = 'Choose a recipe', confirmLabel = 'Use selected' }: { open: boolean; onClose: () => void; onPick: (recipes: Recipe[]) => void; multiple?: boolean; initial?: string[]; title?: string; confirmLabel?: string }) {
+export function RecipePicker({ open, onClose, onPick, multiple, initial = [], title = t('Choose a recipe'), confirmLabel = t('Use selected') }: { open: boolean; onClose: () => void; onPick: (recipes: Recipe[]) => void; multiple?: boolean; initial?: string[]; title?: string; confirmLabel?: string }) {
   const recipes = useTable('recipes')
   const [q, setQ] = useState('')
   const [sel, setSel] = useState<string[]>(initial)
@@ -35,8 +36,8 @@ export function RecipePicker({ open, onClose, onPick, multiple, initial = [], ti
       footer={
         multiple && (
           <>
-            <span className="mr-auto font-meta text-[12px] text-muted">{sel.length} selected</span>
-            <Button variant="ghost" onClick={onClose}>Cancel</Button>
+            <span className="mr-auto font-meta text-[12px] text-muted">{t('{length} selected', { length: sel.length })}</span>
+            <Button variant="ghost" onClick={onClose}>{t('Cancel')}</Button>
             <Button
               variant="primary"
               disabled={!sel.length}
@@ -51,9 +52,9 @@ export function RecipePicker({ open, onClose, onPick, multiple, initial = [], ti
         )
       }
     >
-      <SearchInput value={q} onChange={setQ} placeholder="Search recipes, ingredients, tags…" autoFocus />
+      <SearchInput value={q} onChange={setQ} placeholder={t('Search recipes, ingredients, tags…')} autoFocus />
       {list.length === 0 ? (
-        <EmptyState compact className="mt-4" title="No recipes found" description="Create a recipe in the Recipe Library first." />
+        <EmptyState compact className="mt-4" title={t('No recipes found')} description={t('Create a recipe in the Recipe Library first.')} />
       ) : (
         <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {list.map((r) => {
@@ -65,7 +66,7 @@ export function RecipePicker({ open, onClose, onPick, multiple, initial = [], ti
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[13.5px] font-semibold">{r.title}</div>
                     <div className="flex items-center gap-1.5 font-meta text-[11.5px] text-muted">
-                      {r.categories.slice(0, 2).join(' · ') || 'Uncategorised'} · {r.servings} servings {r.isDemo && <DemoBadge />}
+                      {r.categories.slice(0, 2).join(' · ') || t('Uncategorised')} · {tn(r.servings, '{n} serving', '{n} servings')}{' '}{r.isDemo && <DemoBadge />}
                     </div>
                   </div>
                   {multiple && <span className={cn('flex size-5 items-center justify-center rounded-full border', on ? 'border-sage bg-sage text-white' : 'border-line-strong')}>{on && <Check className="size-3" />}</span>}
@@ -100,7 +101,7 @@ export function MediaPicker({ open, onClose, onPick, kind = 'image', multiple, u
     setBusy(true)
     const { ok, errors } = await importFiles(files, { category: uploadCategory, ...defaults })
     setBusy(false)
-    errors.forEach((e) => toast.error('Upload failed', e))
+    errors.forEach((e) => toast.error(t('Upload failed'), e))
     if (ok.length) {
       if (!multiple) {
         onPick([ok[0]])
@@ -112,29 +113,29 @@ export function MediaPicker({ open, onClose, onPick, kind = 'image', multiple, u
     <Modal
       open={open}
       onClose={onClose}
-      title={title ?? (kind === 'video' ? 'Choose footage' : 'Choose a photo')}
+      title={title ?? (kind === 'video' ? t('Choose footage') : t('Choose a photo'))}
       size="xl"
       footer={
         multiple && (
           <>
-            <span className="mr-auto font-meta text-[12px] text-muted">{sel.length} selected</span>
-            <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button variant="primary" disabled={!sel.length} onClick={() => { onPick(media.filter((m) => sel.includes(m.id))); onClose() }}>Add selected</Button>
+            <span className="mr-auto font-meta text-[12px] text-muted">{t('{length} selected', { length: sel.length })}</span>
+            <Button variant="ghost" onClick={onClose}>{t('Cancel')}</Button>
+            <Button variant="primary" disabled={!sel.length} onClick={() => { onPick(media.filter((m) => sel.includes(m.id))); onClose() }}>{t('Add selected')}</Button>
           </>
         )
       }
     >
       <div className="grid gap-5 md:grid-cols-[240px_1fr]">
         <FileDrop onFiles={upload} accept={kind === 'video' ? 'video/*,.mov' : kind === 'image' ? 'image/*' : 'image/*,video/*,.mov'} disabled={busy} className="h-full min-h-[160px]">
-          {busy ? <div className="font-meta text-[12px] text-muted">Importing…</div> : undefined}
+          {busy ? <div className="font-meta text-[12px] text-muted">{t('Importing…')}</div> : undefined}
         </FileDrop>
         <div className="min-w-0">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <SearchInput value={q} onChange={setQ} className="min-w-[200px] flex-1" />
-            {(defaults?.recipeId || defaults?.reelId) && <Segmented size="sm" value={scope} onChange={setScope} options={[{ value: 'linked', label: 'Linked' }, { value: 'all', label: 'All' }]} />}
+            {(defaults?.recipeId || defaults?.reelId) && <Segmented size="sm" value={scope} onChange={setScope} options={[{ value: 'linked', label: t('Linked') }, { value: 'all', label: t('All') }]} />}
           </div>
           {list.length === 0 ? (
-            <EmptyState compact icon={kind === 'video' ? <Film /> : <ImageIcon />} title="Nothing here yet" description="Upload files on the left — they stay on this device." />
+            <EmptyState compact icon={kind === 'video' ? <Film /> : <ImageIcon />} title={t('Nothing here yet')} description={t('Upload files on the left — they stay on this device.')} />
           ) : (
             <ul className="grid max-h-[52vh] grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4">
               {list.map((m) => {

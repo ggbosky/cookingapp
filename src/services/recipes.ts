@@ -2,7 +2,8 @@ import type { Recipe } from '@/data/schema'
 import { getSettings, repo } from '@/data/store'
 import type { RecipeDraft } from '@/ai/types'
 import { buildShoppingList, mergeIntoList } from '@/lib/shopping'
-import { nowIso } from '@/lib/utils'
+import { labelize, nowIso } from '@/lib/utils'
+import { t } from '@/i18n'
 
 export function emptyRecipe(servings = 4): Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'> {
   return {
@@ -33,7 +34,7 @@ export async function createRecipeFromDraft(draft: RecipeDraft, source: Recipe['
     status: 'draft',
     source,
     needsVerification,
-    history: [{ at: nowIso(), summary: `Created (${source.type})` }],
+    history: [{ at: nowIso(), summary: t('Created ({source})', { source: labelize(source.type) }) }],
   })
 }
 
@@ -72,7 +73,7 @@ export async function deleteRecipe(id: string) {
 }
 
 export async function duplicateRecipe(r: Recipe) {
-  return repo.create('recipes', { ...r, id: undefined, isDemo: undefined, title: `${r.title} (copy)`, status: 'draft', history: [{ at: nowIso(), summary: `Duplicated from “${r.title}”` }] } as any)
+  return repo.create('recipes', { ...r, id: undefined, isDemo: undefined, title: t('{title} (copy)', { title: r.title }), status: 'draft', history: [{ at: nowIso(), summary: t('Duplicated from “{title}”', { title: r.title }) }] } as any)
 }
 
 /** Adds scaled ingredients of recipes to the shopping list, merging duplicates. */

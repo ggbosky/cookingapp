@@ -7,6 +7,7 @@ import type { Ingredient, RecipeStep } from '@/data/schema'
 import { categorizeIngredient, extractMinutes, extractTempC } from './food'
 import { parseQuantity, unitInfo } from './units'
 import { uid } from './utils'
+import { t } from '@/i18n'
 
 const ING_HEAD = /^(ingredients?|ingredience|suroviny|you(?:'ll)? need|potřebujete|na\s+\w+)\s*:?$/i
 const STEP_HEAD = /^(method|instructions?|directions?|steps?|preparation|postup|příprava|návod)\s*:?$/i
@@ -132,8 +133,8 @@ export function parseRecipeText(text: string): ParsedRecipe {
       continue
     }
     if (mode === 'step') {
-      const t = plain.replace(/^(\d+[.)]|step\s*\d+:?|krok\s*\d+:?)\s*/i, '').trim()
-      if (t) steps.push({ id: uid('stp'), text: t, durationMin: extractMinutes(t), tempC: extractTempC(t) })
+      const tt = plain.replace(/^(\d+[.)]|step\s*\d+:?|krok\s*\d+:?)\s*/i, '').trim()
+      if (tt) steps.push({ id: uid('stp'), text: tt, durationMin: extractMinutes(tt), tempC: extractTempC(tt) })
       continue
     }
     notes.push(plain)
@@ -149,11 +150,11 @@ export function parseRecipeText(text: string): ParsedRecipe {
         else notes.push(n)
       }
     }
-    warnings.push('No "Ingredients" / "Method" headings found — lines were classified automatically. Please review.')
+    warnings.push(t('No "Ingredients" / "Method" headings found — lines were classified automatically. Please review.'))
   }
-  if (!title) warnings.push('No title detected.')
-  if (!ingredients.length) warnings.push('No ingredients detected.')
-  if (!steps.length) warnings.push('No method steps detected.')
+  if (!title) warnings.push(t('No title detected.'))
+  if (!ingredients.length) warnings.push(t('No ingredients detected.'))
+  if (!steps.length) warnings.push(t('No method steps detected.'))
   if (!cookMin) {
     const sumMins = steps.reduce((a, s) => a + (s.durationMin && s.durationMin < 240 ? s.durationMin : 0), 0)
     if (sumMins) cookMin = sumMins

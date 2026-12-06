@@ -4,12 +4,13 @@
  * via the adapter's observe() — so every screen sees the same data and
  * navigation never shows stale or missing records.
  */
-import { useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import { nowIso, uid } from '@/lib/utils'
 import { SETTINGS_DEFAULTS, type SettingsKey } from './defaults'
 import type { TableName, TableRow } from './schema'
 import { dexieAdapter } from './storage/dexie'
 import type { StorageAdapter } from './storage/types'
+import { t } from '@/i18n'
 
 export const storage: StorageAdapter = dexieAdapter
 
@@ -80,9 +81,9 @@ export function useRow<T extends TableName>(table: T, id: string | undefined | n
 export function useLoaded(...tables: TableName[]) {
   // Hooks are called unconditionally in fixed order (tables list is static per call site).
   let ok = true
-  for (const t of tables) {
+  for (const tt of tables) {
     // eslint-disable-next-line react-hooks/rules-of-hooks
-    if (!useTableSnapshot(t).loaded) ok = false
+    if (!useTableSnapshot(tt).loaded) ok = false
   }
   return ok
 }
@@ -111,7 +112,7 @@ export const repo = {
   },
   async update<T extends TableName>(table: T, id: string, patch: Partial<TableRow<T>> | ((row: TableRow<T>) => Partial<TableRow<T>>)) {
     const current = await storage.get(table, id)
-    if (!current) throw new Error(`Record not found (${table}/${id})`)
+    if (!current) throw new Error(t('Record not found ({table}/{id})', { table, id }))
     const p = typeof patch === 'function' ? patch(current) : patch
     const next = { ...current, ...p, id, updatedAt: nowIso() } as TableRow<T>
     await storage.put(table, next)
@@ -137,7 +138,8 @@ type SettingsOf<K extends SettingsKey> = (typeof SETTINGS_DEFAULTS)[K]
 export function useSettings<K extends SettingsKey>(key: K): SettingsOf<K> {
   const snap = useTableSnapshot('settings')
   const row = snap.byId.get(key) as Partial<SettingsOf<K>> | undefined
-  return { ...SETTINGS_DEFAULTS[key], ...(row ?? {}) } as SettingsOf<K>
+  // Memoised so consumers can safely use the result as an effect dependency.
+  return useMemo(() => ({ ...SETTINGS_DEFAULTS[key], ...(row ?? {}) }) as SettingsOf<K>, [key, row])
 }
 
 export async function getSettings<K extends SettingsKey>(key: K): Promise<SettingsOf<K>> {

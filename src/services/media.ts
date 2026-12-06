@@ -2,6 +2,7 @@ import type { MediaAsset, MediaCategory } from '@/data/schema'
 import { repo } from '@/data/store'
 import { fileStore, resolveUrl, revokeUrl } from '@/data/storage/files'
 import { nowIso, uid } from '@/lib/utils'
+import { t } from '@/i18n'
 
 export const ACCEPTED_MEDIA = 'image/*,video/mp4,video/quicktime,video/webm,.mov,.mp4,.webm,audio/*'
 export const MAX_FILE_BYTES = 4 * 1024 * 1024 * 1024
@@ -46,8 +47,8 @@ export async function videoMeta(blob: Blob): Promise<{ width?: number; height?: 
   try {
     await new Promise<void>((res, rej) => {
       v.onloadedmetadata = () => res()
-      v.onerror = () => rej(new Error('Video format not supported by this browser'))
-      setTimeout(() => rej(new Error('Timed out reading video')), 15000)
+      v.onerror = () => rej(new Error(t('Video format not supported by this browser')))
+      setTimeout(() => rej(new Error(t('Timed out reading video'))), 15000)
     })
     const duration = Number.isFinite(v.duration) ? v.duration : undefined
     let thumbnail: string | undefined
@@ -84,8 +85,8 @@ export interface ImportDefaults {
 export async function importFile(file: File | Blob, name: string, defaults: ImportDefaults = {}): Promise<MediaAsset> {
   const type = file.type || (name.match(/\.mov$/i) ? 'video/quicktime' : '')
   const kind = kindOf({ type, name })
-  if (kind === 'other') throw new Error(`${name}: unsupported file type`)
-  if (file.size > MAX_FILE_BYTES) throw new Error(`${name}: file is larger than 4 GB`)
+  if (kind === 'other') throw new Error(t('{name}: unsupported file type', { name }))
+  if (file.size > MAX_FILE_BYTES) throw new Error(t('{name}: file is larger than 4 GB', { name }))
   const id = uid('med')
   const meta = kind === 'image' ? await imageMeta(file).catch(() => ({})) : kind === 'video' ? await videoMeta(file) : {}
   const storage = await fileStore.put(id, file)
@@ -122,7 +123,7 @@ export async function importFiles(files: FileList | File[], defaults: ImportDefa
     try {
       ok.push(await importFile(f, f.name, defaults))
     } catch (e) {
-      errors.push(e instanceof Error ? e.message : `${f.name}: import failed`)
+      errors.push(e instanceof Error ? e.message : t('{name}: import failed', { name: f.name }))
     }
     onProgress?.(++i, list.length)
   }

@@ -10,6 +10,7 @@ import { cn, duration, labelize, nowIso } from '@/lib/utils'
 import { useTimers } from '@/stores/timers'
 import { useFullscreen, useWakeLock } from '@/hooks/useWakeLock'
 import { toast } from '@/stores/ui'
+import { t } from '@/i18n'
 
 export default function FilmingMode() {
   const { id } = useParams()
@@ -45,16 +46,16 @@ export default function FilmingMode() {
   // timer
   useEffect(() => {
     if (!running) return
-    const t = setInterval(() => setElapsed((e) => e + 1), 1000)
-    return () => clearInterval(t)
+    const tt = setInterval(() => setElapsed((e) => e + 1), 1000)
+    return () => clearInterval(tt)
   }, [running])
   // autosave elapsed every 10s and on unmount
   const elapsedRef = useRef(elapsed)
   elapsedRef.current = elapsed
   useEffect(() => {
     if (!id) return
-    const t = setInterval(() => repo.update('reels', id, { filmingElapsedSec: elapsedRef.current }).catch(() => {}), 10000)
-    return () => { clearInterval(t); repo.update('reels', id, { filmingElapsedSec: elapsedRef.current }).catch(() => {}) }
+    const tt = setInterval(() => repo.update('reels', id, { filmingElapsedSec: elapsedRef.current }).catch(() => {}), 10000)
+    return () => { clearInterval(tt); repo.update('reels', id, { filmingElapsedSec: elapsedRef.current }).catch(() => {}) }
   }, [id])
 
   const cur: Shot | undefined = list[Math.min(idx, list.length - 1)]
@@ -70,7 +71,7 @@ export default function FilmingMode() {
     if (!cur) return
     await repo.update('shots', cur.id, { status, doneAt: status === 'done' ? nowIso() : cur.doneAt, takeNote: note })
     if (status !== 'retake') setTimeout(next, 120)
-    else toast.info('Marked for retake', 'It stays in the list — come back to it later.')
+    else toast.info(t('Marked for retake'), t('It stays in the list — come back to it later.'))
   }
 
   useEffect(() => {
@@ -93,11 +94,11 @@ export default function FilmingMode() {
   })
 
   if (reel === undefined) return <div className="min-h-screen bg-ink" />
-  if (!reel) return <div className="flex min-h-screen items-center justify-center bg-ink text-paper"><div className="text-center"><h1 className="display text-[36px]">Reel not found</h1><Link to="/reels" className="mt-3 inline-block underline">Back to reels</Link></div></div>
+  if (!reel) return <div className="flex min-h-screen items-center justify-center bg-ink text-paper"><div className="text-center"><h1 className="display text-[36px]">{t('Reel not found')}</h1><Link to="/reels" className="mt-3 inline-block underline">{t('Back to reels')}</Link></div></div>
   if (shots.length === 0)
     return (
       <div className="flex min-h-screen items-center justify-center bg-ink p-8 text-center text-paper">
-        <div><h1 className="display text-[40px]">No shots to film yet.</h1><p className="mt-2 text-paper/60">Generate or add a shotlist first.</p><Button className="mt-5" onClick={() => nav(`/reels/${reel.id}?tab=shotlist`)}>Open shotlist</Button></div>
+        <div><h1 className="display text-[40px]">{t('No shots to film yet.')}</h1><p className="mt-2 text-paper/60">{t('Generate or add a shotlist first.')}</p><Button className="mt-5" onClick={() => nav(`/reels/${reel.id}?tab=shotlist`)}>{t('Open shotlist')}</Button></div>
       </div>
     )
 
@@ -106,22 +107,22 @@ export default function FilmingMode() {
     <div className="flex min-h-screen flex-col bg-[#1c1b17] text-paper select-none">
       <header className="flex items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-5 md:px-8">
         <div className="flex min-w-0 items-center gap-3">
-          <button onClick={() => nav(`/reels/${reel.id}?tab=shotlist`)} className="rounded-full p-2 text-paper/60 hover:bg-white/10 hover:text-paper" aria-label="Exit filming mode"><X className="size-5" /></button>
-          <div className="min-w-0"><div className="font-meta text-[10.5px] font-bold tracking-[0.14em] text-paper/45 uppercase">Filming mode</div><div className="truncate font-display text-[19px] sm:text-[22px]">{reel.title}</div></div>
+          <button onClick={() => nav(`/reels/${reel.id}?tab=shotlist`)} className="rounded-full p-2 text-paper/60 hover:bg-white/10 hover:text-paper" aria-label={t('Exit filming mode')}><X className="size-5" /></button>
+          <div className="min-w-0"><div className="font-meta text-[10.5px] font-bold tracking-[0.14em] text-paper/45 uppercase">{t('Filming mode')}</div><div className="truncate font-display text-[19px] sm:text-[22px]">{reel.title}</div></div>
         </div>
         <div className="flex items-center gap-2">
-          {wake.active && <span className="hidden items-center gap-1 font-meta text-[11px] text-paper/50 md:flex"><Sun className="size-3" />screen on</span>}
+          {wake.active && <span className="hidden items-center gap-1 font-meta text-[11px] text-paper/50 md:flex"><Sun className="size-3" />{t('screen on')}</span>}
           <div className="flex items-center gap-2 rounded-full bg-white/8 py-1 pr-1 pl-3.5">
             <span className="num font-meta text-[18px] font-bold tabular-nums">{duration(elapsed)}</span>
-            <button onClick={() => setRunning((r) => !r)} className="rounded-full p-1.5 hover:bg-white/10" aria-label={running ? 'Pause session timer' : 'Resume session timer'}>{running ? <Pause className="size-4" /> : <Play className="size-4" />}</button>
+            <button onClick={() => setRunning((r) => !r)} className="rounded-full p-1.5 hover:bg-white/10" aria-label={running ? t('Pause session timer') : t('Resume session timer')}>{running ? <Pause className="size-4" /> : <Play className="size-4" />}</button>
           </div>
-          <button onClick={() => setOrder(order === 'filming' ? 'final' : 'filming')} className="rounded-full bg-white/10 px-3 py-1.5 font-meta text-[11px] font-semibold text-paper/80 md:hidden" aria-label="Switch shot order">{order === 'filming' ? 'Filming order' : 'Final order'}</button>
-          <div className="hidden md:block"><Segmented size="sm" value={order} onChange={setOrder} options={[{ value: 'filming', label: 'Filming order' }, { value: 'final', label: 'Final order' }]} className="!bg-white/10 [&_button]:!text-paper/70 [&_[aria-selected=true]]:!text-ink" /></div>
-          {fs.supported && <button onClick={fs.toggle} className="rounded-full p-2 text-paper/70 hover:bg-white/10" aria-label="Toggle fullscreen">{fs.on ? <Minimize className="size-5" /> : <Expand className="size-5" />}</button>}
+          <button onClick={() => setOrder(order === 'filming' ? 'final' : 'filming')} className="rounded-full bg-white/10 px-3 py-1.5 font-meta text-[11px] font-semibold text-paper/80 md:hidden" aria-label={t('Switch shot order')}>{order === 'filming' ? t('Filming order') : t('Final order')}</button>
+          <div className="hidden md:block"><Segmented size="sm" value={order} onChange={setOrder} options={[{ value: 'filming', label: t('Filming order') }, { value: 'final', label: t('Final order') }]} className="!bg-white/10 [&_button]:!text-paper/70 [&_[aria-selected=true]]:!text-ink" /></div>
+          {fs.supported && <button onClick={fs.toggle} className="rounded-full p-2 text-paper/70 hover:bg-white/10" aria-label={t('Toggle fullscreen')}>{fs.on ? <Minimize className="size-5" /> : <Expand className="size-5" />}</button>}
         </div>
       </header>
       <div className="mx-5 h-1.5 overflow-hidden rounded-full bg-white/10 md:mx-8"><motion.div className="h-full bg-sage" animate={{ width: `${(finishedCount / Math.max(1, shots.length - st.skipped)) * 100}%` }} /></div>
-      <div className="mx-5 mt-2 flex justify-between font-meta text-[12px] text-paper/50 md:mx-8"><span>Shot {idx + 1} of {list.length}</span><span>{finishedCount} done · {st.retake} retake · {st.todo - st.retake} to go</span></div>
+      <div className="mx-5 mt-2 flex justify-between font-meta text-[12px] text-paper/50 md:mx-8"><span>{t('Shot {0} of {length}', { '0': idx + 1, length: list.length })}</span><span>{t('{finishedCount} done · {retake} retake · {0} to go', { finishedCount: finishedCount, retake: st.retake, '0': st.todo - st.retake })}</span></div>
 
       <main className="grid flex-1 gap-8 px-5 py-8 md:px-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <AnimatePresence mode="wait">
@@ -129,35 +130,35 @@ export default function FilmingMode() {
             <motion.section key={cur.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.22 }} className="flex flex-col">
               <div className="mb-4 flex flex-wrap gap-2">
                 <Pill>{labelize(cur.phase)}</Pill>
-                <Pill>Setup: {cur.setup}</Pill>
-                {cur.status === 'done' && <Pill tone="sage">Done</Pill>}
-                {cur.status === 'retake' && <Pill tone="clay">Retake</Pill>}
-                {cur.status === 'skipped' && <Pill>Skipped</Pill>}
+                <Pill>{t('Setup: {setup}', { setup: cur.setup })}</Pill>
+                {cur.status === 'done' && <Pill tone="sage">{t('Done')}</Pill>}
+                {cur.status === 'retake' && <Pill tone="clay">{t('Retake')}</Pill>}
+                {cur.status === 'skipped' && <Pill>{t('Skipped')}</Pill>}
               </div>
               <h1 className="font-display text-[56px] leading-[0.98] md:text-[76px]">{cur.title}</h1>
               {cur.description && <p className="mt-5 max-w-[780px] text-[22px] leading-snug text-paper/80">{cur.description}</p>}
               <div className="mt-8 grid max-w-[780px] grid-cols-2 gap-3 md:grid-cols-5">
-                <Spec label="Angle" value={labelize(cur.angle)} />
-                <Spec label="Shot" value={labelize(cur.shotType)} />
-                <Spec label="Move" value={labelize(cur.movement)} />
-                <Spec label="Length" value={`${cur.durationSec}s`} />
-                <Spec label="Frame rate" value={`${cur.fps} fps`} />
+                <Spec label={t('Angle')} value={labelize(cur.angle)} />
+                <Spec label={t('Shot')} value={labelize(cur.shotType)} />
+                <Spec label={t('Move')} value={labelize(cur.movement)} />
+                <Spec label={t('Length')} value={`${cur.durationSec} s`} />
+                <Spec label={t('Frame rate')} value={`${cur.fps} fps`} />
               </div>
               {cur.instructions && <p className="mt-6 flex max-w-[780px] gap-2 text-[17px] text-paper/75"><Lightbulb className="mt-1 size-5 shrink-0 text-honey" />{cur.instructions}</p>}
-              {cur.lighting && <p className="mt-2 max-w-[780px] text-[14px] text-paper/50">Light: {cur.lighting}</p>}
-              {note && <p className="mt-3 text-[15px] text-clay">Note: {note}</p>}
+              {cur.lighting && <p className="mt-2 max-w-[780px] text-[14px] text-paper/50">{t('Light: {lighting}', { lighting: cur.lighting })}</p>}
+              {note && <p className="mt-3 text-[15px] text-clay">{t('Note: {note}', { note: note })}</p>}
               <div className="mt-auto flex flex-wrap gap-3 pt-10">
-                <BigBtn tone="sage" onClick={() => mark('done')} icon={<Check />} label="Done" k="Space" />
-                <BigBtn tone="clay" onClick={() => mark('retake')} icon={<RotateCcw />} label="Retake" k="R" />
-                <BigBtn onClick={() => mark('skipped')} icon={<SkipForward />} label="Skip" k="S" />
-                <BigBtn onClick={() => setNoteOpen(true)} icon={<StickyNote />} label="Note" k="N" />
-                <BigBtn onClick={() => addTimer(`Shot: ${cur.title}`, Math.max(3, cur.durationSec + 3), reel.id)} icon={<Timer />} label={`${cur.durationSec + 3}s timer`} />
+                <BigBtn tone="sage" onClick={() => mark('done')} icon={<Check />} label={t('Done')} k={t('Space')} />
+                <BigBtn tone="clay" onClick={() => mark('retake')} icon={<RotateCcw />} label={t('Retake')} k="R" />
+                <BigBtn onClick={() => mark('skipped')} icon={<SkipForward />} label={t('Skip')} k="S" />
+                <BigBtn onClick={() => setNoteOpen(true)} icon={<StickyNote />} label={t('Note')} k="N" />
+                <BigBtn onClick={() => addTimer(t('Shot: {title}', { title: cur.title }), Math.max(3, cur.durationSec + 3), reel.id)} icon={<Timer />} label={t('{n} s timer', { n: cur.durationSec + 3 })} />
               </div>
             </motion.section>
           )}
         </AnimatePresence>
         <aside className="hidden min-h-0 flex-col lg:flex">
-          <div className="mb-2 font-meta text-[10.5px] font-bold tracking-[0.14em] text-paper/45 uppercase">Up next</div>
+          <div className="mb-2 font-meta text-[10.5px] font-bold tracking-[0.14em] text-paper/45 uppercase">{t('Up next')}</div>
           <ol className="scrollbar-none max-h-[calc(100vh-240px)] space-y-1 overflow-y-auto">
             {list.map((s, i) => (
               <li key={s.id}>
@@ -170,27 +171,26 @@ export default function FilmingMode() {
             ))}
           </ol>
           <div className="mt-auto pt-4 font-meta text-[11px] leading-relaxed text-paper/40">
-            <Kbd className="!bg-white/10 !text-paper">Space</Kbd> done · <Kbd className="!bg-white/10 !text-paper">R</Kbd> retake · <Kbd className="!bg-white/10 !text-paper">S</Kbd> skip · <Kbd className="!bg-white/10 !text-paper">←</Kbd><Kbd className="!bg-white/10 !text-paper">→</Kbd> navigate · <Kbd className="!bg-white/10 !text-paper">O</Kbd> order · <Kbd className="!bg-white/10 !text-paper">F</Kbd> fullscreen · <Kbd className="!bg-white/10 !text-paper">P</Kbd> pause
-          </div>
+            <Kbd className="!bg-white/10 !text-paper">Space</Kbd> {t('done')} · <Kbd className="!bg-white/10 !text-paper">R</Kbd> {t('retake')} · <Kbd className="!bg-white/10 !text-paper">S</Kbd> {t('skip')} · <Kbd className="!bg-white/10 !text-paper">←</Kbd><Kbd className="!bg-white/10 !text-paper">→</Kbd> {t('navigate')} · <Kbd className="!bg-white/10 !text-paper">O</Kbd> {t('order')} · <Kbd className="!bg-white/10 !text-paper">F</Kbd> {t('fullscreen')} · <Kbd className="!bg-white/10 !text-paper">P</Kbd> {t('pause')}</div>
         </aside>
       </main>
       <footer className="flex items-center justify-between px-5 pb-5 md:px-8">
-        <button className="flex items-center gap-2 rounded-full px-4 py-2.5 text-paper/70 hover:bg-white/10" onClick={() => setIdx((i) => Math.max(0, i - 1))} disabled={idx === 0}><ArrowLeft className="size-4" />Previous</button>
-        <button className="rounded-full bg-white/10 px-5 py-2.5 font-meta text-[13px] font-semibold hover:bg-white/15" onClick={() => setSummary(true)}>Finish session</button>
-        <button className="flex items-center gap-2 rounded-full px-4 py-2.5 text-paper/70 hover:bg-white/10" onClick={() => setIdx((i) => Math.min(list.length - 1, i + 1))} disabled={idx >= list.length - 1}>Next<ArrowRight className="size-4" /></button>
+        <button className="flex items-center gap-2 rounded-full px-4 py-2.5 text-paper/70 hover:bg-white/10" onClick={() => setIdx((i) => Math.max(0, i - 1))} disabled={idx === 0}><ArrowLeft className="size-4" />{t('Previous')}</button>
+        <button className="rounded-full bg-white/10 px-5 py-2.5 font-meta text-[13px] font-semibold hover:bg-white/15" onClick={() => setSummary(true)}>{t('Finish session')}</button>
+        <button className="flex items-center gap-2 rounded-full px-4 py-2.5 text-paper/70 hover:bg-white/10" onClick={() => setIdx((i) => Math.min(list.length - 1, i + 1))} disabled={idx >= list.length - 1}>{t('Next')}<ArrowRight className="size-4" /></button>
       </footer>
 
-      <Modal open={noteOpen} onClose={() => setNoteOpen(false)} title="Take note" size="sm" footer={<><Button variant="ghost" onClick={() => setNoteOpen(false)}>Cancel</Button><Button variant="primary" onClick={async () => { if (cur) await repo.update('shots', cur.id, { takeNote: note }); setNoteOpen(false) }}>Save note</Button></>}>
-        <Textarea autoFocus rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. 2nd take is the best, focus slightly soft on 1st" />
+      <Modal open={noteOpen} onClose={() => setNoteOpen(false)} title={t('Take note')} size="sm" footer={<><Button variant="ghost" onClick={() => setNoteOpen(false)}>{t('Cancel')}</Button><Button variant="primary" onClick={async () => { if (cur) await repo.update('shots', cur.id, { takeNote: note }); setNoteOpen(false) }}>{t('Save note')}</Button></>}>
+        <Textarea autoFocus rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('e.g. 2nd take is the best, focus slightly soft on 1st')} />
       </Modal>
-      <Modal open={summary} onClose={() => setSummary(false)} eyebrow="Session summary" title={st.todo === 0 ? 'That’s a wrap.' : 'Session paused.'} size="md"
-        footer={<><Button variant="ghost" onClick={() => setSummary(false)}>Keep filming</Button><Button icon={<Camera />} onClick={() => nav(`/reels/${reel.id}?tab=footage`)}>Import footage</Button><Button variant="primary" icon={<Clapperboard />} onClick={async () => { await repo.update('reels', reel.id, { status: 'editing', filmingElapsedSec: elapsed }); nav(`/video/${reel.id}`) }}>Continue to Video Studio</Button></>}>
+      <Modal open={summary} onClose={() => setSummary(false)} eyebrow={t('Session summary')} title={st.todo === 0 ? t('That’s a wrap.') : t('Session paused.')} size="md"
+        footer={<><Button variant="ghost" onClick={() => setSummary(false)}>{t('Keep filming')}</Button><Button icon={<Camera />} onClick={() => nav(`/reels/${reel.id}?tab=footage`)}>{t('Import footage')}</Button><Button variant="primary" icon={<Clapperboard />} onClick={async () => { await repo.update('reels', reel.id, { status: 'editing', filmingElapsedSec: elapsed }); nav(`/video/${reel.id}`) }}>{t('Continue to Video Studio')}</Button></>}>
         <div className="grid grid-cols-4 gap-3 text-center">
-          <Sum label="Done" value={st.done} /><Sum label="Retakes" value={st.retake} /><Sum label="Skipped" value={st.skipped} /><Sum label="Time" value={duration(elapsed)} />
+          <Sum label={t('Done')} value={st.done} /><Sum label={t('Retakes')} value={st.retake} /><Sum label={t('Skipped')} value={st.skipped} /><Sum label={t('Time')} value={duration(elapsed)} />
         </div>
-        {st.retake > 0 && <div className="mt-5"><div className="eyebrow mb-2">To reshoot</div><ul className="space-y-1 text-[13px]">{shots.filter((s) => s.status === 'retake').map((s) => <li key={s.id}>• {s.title}{s.takeNote ? <span className="text-muted"> — {s.takeNote}</span> : null}</li>)}</ul></div>}
-        {recipe && <p className="mt-5 text-[12.5px] text-muted">Next: import your clips, tag them per shot, then assemble and export the 9:16 video in Video Studio.</p>}
-        <Badge tone="outline" className="mt-4">Progress is saved automatically</Badge>
+        {st.retake > 0 && <div className="mt-5"><div className="eyebrow mb-2">{t('To reshoot')}</div><ul className="space-y-1 text-[13px]">{shots.filter((s) => s.status === 'retake').map((s) => <li key={s.id}>• {s.title}{s.takeNote ? <span className="text-muted"> — {s.takeNote}</span> : null}</li>)}</ul></div>}
+        {recipe && <p className="mt-5 text-[12.5px] text-muted">{t('Next: import your clips, tag them per shot, then assemble and export the 9:16 video in Video Studio.')}</p>}
+        <Badge tone="outline" className="mt-4">{t('Progress is saved automatically')}</Badge>
       </Modal>
     </div>
   )

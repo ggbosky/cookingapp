@@ -4,8 +4,10 @@ import type { MediaAsset } from '@/data/schema'
 import { useRow } from '@/data/store'
 import { resolveUrl } from '@/data/storage/files'
 import { cn } from '@/lib/utils'
+import { t } from '@/i18n'
 
 /** Resolves an asset (or asset id) to a displayable URL. */
+
 export function useAssetUrl(asset: MediaAsset | string | undefined | null): string | undefined {
   const row = useRow('media', typeof asset === 'string' ? asset : undefined)
   const a = typeof asset === 'string' ? row ?? undefined : asset ?? undefined
@@ -38,6 +40,7 @@ export function Placeholder({ label, className, icon }: { label?: string; classN
 }
 
 /** Image of an asset (uses the small thumbnail for videos/unloaded images). */
+
 export function AssetImage({ assetId, asset, className, alt, label, preferThumb, imgClassName }: { assetId?: string; asset?: MediaAsset; className?: string; alt?: string; label?: string; preferThumb?: boolean; imgClassName?: string }) {
   const row = useRow('media', assetId)
   const a = asset ?? (row || undefined)
@@ -88,8 +91,8 @@ export function FileDrop({ onFiles, accept, multiple = true, children, className
       {children ?? (
         <>
           <Upload className="mb-2 size-5 text-muted" />
-          <div className="text-[13.5px] font-semibold">Drop files or click to upload</div>
-          <div className="mt-1 font-meta text-[12px] text-muted">Photos, MP4, MOV, WebM — stored privately on this device</div>
+          <div className="text-[13.5px] font-semibold">{t('Drop files or click to upload')}</div>
+          <div className="mt-1 font-meta text-[12px] text-muted">{t('Photos, MP4, MOV, WebM — stored privately on this device')}</div>
         </>
       )}
     </div>

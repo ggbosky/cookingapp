@@ -3,7 +3,8 @@ import type { InventoryItem, PriceEntry, Recipe, ShoppingCategory, ShoppingItem 
 import { categorizeIngredient } from './food'
 import { estimateFromPriceBook, scaleIngredient } from './recipe'
 import { humanize, toBase } from './units'
-import { normalize, uniq } from './utils'
+import { labelize, normalize, uniq } from './utils'
+import { t } from '@/i18n'
 
 export interface DraftItem {
   key: string
@@ -59,7 +60,7 @@ export function buildShoppingList(
         const ib = toBase(inv.quantity, inv.unit)
         if (ib.unit === item.unit) {
           const left = q - ib.q
-          note = `${Math.round(Math.min(ib.q, q))} ${item.unit} already in pantry`
+          note = t('{amount} {unit} already in pantry', { amount: Math.round(Math.min(ib.q, q)), unit: item.unit })
           q = left
         }
       }
@@ -95,9 +96,9 @@ export function shoppingListText(items: ShoppingItem[], fmt: (q: number | null, 
     if (!byCat.has(i.category)) byCat.set(i.category, [])
     byCat.get(i.category)!.push(i)
   }
-  const lines: string[] = ['Shopping list', '']
+  const lines: string[] = [t('Shopping list'), '']
   for (const [cat, list] of byCat) {
-    lines.push(cat.toUpperCase().replace('-', ' '))
+    lines.push(labelize(cat).toUpperCase())
     for (const i of list) lines.push(`${i.checked ? '[x]' : '[ ]'} ${[fmt(i.quantity, i.unit), i.name].filter(Boolean).join(' ')}`)
     lines.push('')
   }

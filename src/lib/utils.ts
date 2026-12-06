@@ -1,3 +1,4 @@
+import { lang, locale, t, tn } from '@/i18n'
 export function cn(...parts: unknown[]) {
   return parts.filter((p) => typeof p === 'string' && p).join(' ')
 }
@@ -26,7 +27,7 @@ export function avg(ns: number[]) {
   return ns.length ? sum(ns) / ns.length : 0
 }
 
-export function groupBy<T, K extends string>(items: T[], key: (t: T) => K): Record<K, T[]> {
+export function groupBy<T, K extends string>(items: T[], key: (tt: T) => K): Record<K, T[]> {
   const out = {} as Record<K, T[]>
   for (const it of items) {
     const k = key(it)
@@ -43,25 +44,26 @@ export function titleCase(s: string) {
   return s.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 }
 
+/** Human label for an enum value (`ready_to_film` → “Ready to film”), translated. */
 export function labelize(s: string) {
-  const t = s.replace(/[-_]/g, ' ')
-  return t.charAt(0).toUpperCase() + t.slice(1)
+  const tt = s.replace(/[-_]/g, ' ')
+  return t(tt.charAt(0).toUpperCase() + tt.slice(1))
 }
 
 export function formatNumber(n: number | undefined | null, opts: Intl.NumberFormatOptions = {}) {
   if (n == null || Number.isNaN(n)) return '—'
-  return new Intl.NumberFormat('en-US', opts).format(n)
+  return new Intl.NumberFormat(locale, opts).format(n)
 }
 
 export function compact(n: number | undefined | null) {
   if (n == null || Number.isNaN(n)) return '—'
-  return new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n)
+  return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(n)
 }
 
 export function money(n: number | undefined | null, currency = 'CZK') {
   if (n == null || Number.isNaN(n)) return '—'
   try {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: currency === 'CZK' ? 0 : 2 }).format(n)
+    return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: currency === 'CZK' ? 0 : 2 }).format(n)
   } catch {
     return `${round(n, 2)} ${currency}`
   }
@@ -69,7 +71,7 @@ export function money(n: number | undefined | null, currency = 'CZK') {
 
 export function pct(n: number | undefined | null, digits = 1) {
   if (n == null || Number.isNaN(n)) return '—'
-  return `${round(n * 100, digits)}%`
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(round(n * 100, digits)) + (lang === 'cs' ? ' %' : '%')
 }
 
 export function duration(sec: number | undefined | null) {
@@ -101,7 +103,7 @@ export function bytes(n: number | undefined | null) {
 }
 
 export function plural(n: number, one: string, many = one + 's') {
-  return `${n} ${n === 1 ? one : many}`
+  return tn(n, `{n} ${one}`, `{n} ${many}`)
 }
 
 export function normalize(s: string) {
@@ -169,10 +171,10 @@ export function seeded(seedText: string) {
   }
   return () => {
     h += 0x6d2b79f5
-    let t = h
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+    let tt = h
+    tt = Math.imul(tt ^ (tt >>> 15), tt | 1)
+    tt ^= tt + Math.imul(tt ^ (tt >>> 7), tt | 61)
+    return ((tt ^ (tt >>> 14)) >>> 0) / 4294967296
   }
 }
 

@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { saveSettings, useSettings } from '@/data/store'
 import type { SettingsKey } from '@/data/defaults'
 import { toast } from '@/stores/ui'
+import { t } from '@/i18n'
 
 /** Local draft of a settings record, written to storage 500 ms after the last change. */
+
 export function useAutosaveSettings<K extends SettingsKey>(key: K) {
   const saved = useSettings(key)
   type V = typeof saved
@@ -23,7 +25,7 @@ export function useAutosaveSettings<K extends SettingsKey>(key: K) {
       setStatus('saved')
     } catch (e) {
       setStatus('error')
-      toast.error('Could not save settings', e instanceof Error ? e.message : undefined)
+      toast.error(t('Could not save settings'), e instanceof Error ? e.message : undefined)
     }
   }
   useEffect(() => () => { clearTimeout(timer.current); void flush() }, [])

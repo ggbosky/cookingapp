@@ -2,8 +2,10 @@ import { createContext, forwardRef, useContext, useId, useRef, useState, type In
 import { Search, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { cn } from '@/lib/utils'
+import { t } from '@/i18n'
 
 /** Lets the first control inside a <Field> pick up the label's id automatically. */
+
 const FieldCtx = createContext<{ id: string; owner: { current: string | null } } | null>(null)
 function useFieldId(explicit?: string) {
   const ctx = useContext(FieldCtx)
@@ -146,13 +148,13 @@ export function NumberInput({ value, onChange, min, max, step = 1, className, su
   )
 }
 
-export function SearchInput({ value, onChange, placeholder = 'Search…', className, autoFocus }: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string; autoFocus?: boolean }) {
+export function SearchInput({ value, onChange, placeholder = t('Search…'), className, autoFocus }: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string; autoFocus?: boolean }) {
   return (
     <div className={cn('relative flex items-center', className)}>
       <Search className="pointer-events-none absolute left-3 size-4 text-muted" />
       <input autoFocus={autoFocus} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="input-base h-9 pr-8 pl-9" aria-label={placeholder} />
       {value && (
-        <button type="button" onClick={() => onChange('')} className="absolute right-2 rounded p-1 text-muted hover:text-ink" aria-label="Clear search">
+        <button type="button" onClick={() => onChange('')} className="absolute right-2 rounded p-1 text-muted hover:text-ink" aria-label={t('Clear search')}>
           <X className="size-3.5" />
         </button>
       )}
@@ -187,7 +189,7 @@ export function Segmented<T extends string>({ value, onChange, options, size = '
   )
 }
 
-export function ChipInput({ value, onChange, placeholder = 'Add and press Enter', suggestions = [], className }: { value: string[]; onChange: (v: string[]) => void; placeholder?: string; suggestions?: string[]; className?: string }) {
+export function ChipInput({ value, onChange, placeholder = t('Add and press Enter'), suggestions = [], className }: { value: string[]; onChange: (v: string[]) => void; placeholder?: string; suggestions?: string[]; className?: string }) {
   const [draft, setDraft] = useState('')
   const add = (raw: string) => {
     const parts = raw.split(',').map((s) => s.trim()).filter(Boolean)
@@ -202,7 +204,7 @@ export function ChipInput({ value, onChange, placeholder = 'Add and press Enter'
         {value.map((v) => (
           <span key={v} className="inline-flex h-6 items-center gap-1 rounded-full bg-paper-2 pr-1 pl-2.5 font-meta text-[12px] font-medium text-ink-2">
             {v}
-            <button type="button" onClick={() => onChange(value.filter((x) => x !== v))} className="rounded-full p-0.5 text-muted hover:bg-paper-3 hover:text-ink" aria-label={`Remove ${v}`}>
+            <button type="button" onClick={() => onChange(value.filter((x) => x !== v))} className="rounded-full p-0.5 text-muted hover:bg-paper-3 hover:text-ink" aria-label={t('Remove {item}', { item: v })}>
               <X className="size-3" />
             </button>
           </span>

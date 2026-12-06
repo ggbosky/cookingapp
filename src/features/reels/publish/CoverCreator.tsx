@@ -8,8 +8,9 @@ import type { CoverConfig, ReelProject } from '@/data/schema'
 import { saveGeneratedBlob } from '@/services/media'
 import { downloadBlob, safeFilename } from '@/lib/utils'
 import { toast } from '@/stores/ui'
+import { t } from '@/i18n'
 
-const FONTS = ['Cormorant Garamond', 'DM Sans Variable', 'Manrope Variable', 'Georgia', 'Helvetica']
+const FONTS = ['EB Garamond Variable', 'Cormorant Garamond', 'DM Sans Variable', 'Manrope Variable', 'Georgia', 'Helvetica']
 const W = 1080
 const H = 1920
 
@@ -30,8 +31,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
   const lines: string[] = []
   let line = ''
   for (const w of words) {
-    const t = line ? line + ' ' + w : w
-    if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w } else line = t
+    const tt = line ? line + ' ' + w : w
+    if (ctx.measureText(tt).width > maxW && line) { lines.push(line); line = w } else line = tt
   }
   if (line) lines.push(line)
   return lines
@@ -121,14 +122,14 @@ export function CoverCreator({ reel, defaultAssetId }: { reel?: ReelProject; def
 
   const exportBlob = async () => {
     const cv = await renderCover(c, url, handle ? profile.instagram : '')
-    return new Promise<Blob>((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error('Export failed'))), 'image/jpeg', 0.92))
+    return new Promise<Blob>((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error(t('Export failed')))), 'image/jpeg', 0.92))
   }
 
   const download = async () => {
     try {
       downloadBlob(await exportBlob(), `${safeFilename(c.text || reel?.title || 'cover')}-cover.jpg`)
     } catch (e) {
-      toast.error('Export failed', e instanceof Error ? e.message : String(e))
+      toast.error(t('Export failed'), e instanceof Error ? e.message : String(e))
     }
   }
   const saveToReel = async () => {
@@ -138,9 +139,9 @@ export function CoverCreator({ reel, defaultAssetId }: { reel?: ReelProject; def
       const blob = await exportBlob()
       const asset = await saveGeneratedBlob(blob, `${safeFilename(reel.title)}-cover.jpg`, { category: 'cover', reelId: reel.id, recipeId: reel.recipeId })
       await repo.update('reels', reel.id, { cover: c, coverAssetId: asset.id })
-      toast.success('Cover saved', 'Stored in Media Library and set as the reel cover.')
+      toast.success(t('Cover saved'), t('Stored in Media Library and set as the reel cover.'))
     } catch (e) {
-      toast.error('Could not save cover', e instanceof Error ? e.message : String(e))
+      toast.error(t('Could not save cover'), e instanceof Error ? e.message : String(e))
     } finally {
       setBusy(false)
     }
@@ -149,48 +150,48 @@ export function CoverCreator({ reel, defaultAssetId }: { reel?: ReelProject; def
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="flex flex-col items-center">
-        <Segmented className="mb-4" value={mode} onChange={setMode} options={[{ value: 'reel', label: 'Reel 9:16' }, { value: 'grid', label: 'Profile grid preview' }]} />
+        <Segmented className="mb-4" value={mode} onChange={setMode} options={[{ value: 'reel', label: t('Reel 9:16') }, { value: 'grid', label: t('Profile grid preview') }]} />
         {mode === 'reel' ? (
           <div className="relative aspect-[9/16] w-[320px] overflow-hidden rounded-[22px] bg-paper-2 shadow-[var(--shadow-lift)]">
-            {preview && <img src={preview} alt="Cover preview" className="size-full" />}
-            <div className="pointer-events-none absolute inset-x-0 top-[14.8%] bottom-[14.8%] border-y border-dashed border-white/50" title="Grid crop area" />
+            {preview && <img src={preview} alt={t('Cover preview')} className="size-full" />}
+            <div className="pointer-events-none absolute inset-x-0 top-[14.8%] bottom-[14.8%] border-y border-dashed border-white/50" title={t('Grid crop area')} />
           </div>
         ) : (
           <div className="w-[360px] rounded-[18px] bg-white p-3 shadow-[var(--shadow-soft)]">
-            <div className="mb-3 flex items-center gap-2 px-1"><span className="size-8 rounded-full bg-sage-light" /><span className="text-[13px] font-semibold">@{profile.instagram || 'yourhandle'}</span></div>
+            <div className="mb-3 flex items-center gap-2 px-1"><span className="size-8 rounded-full bg-sage-light" /><span className="text-[13px] font-semibold">@{profile.instagram || t('yourhandle')}</span></div>
             <div className="grid grid-cols-3 gap-0.5">
               {Array.from({ length: 9 }).map((_, i) => i === 0 && preview ? <div key={i} className="aspect-[4/5] overflow-hidden"><img src={preview} className="size-full object-cover" alt="" /></div> : <div key={i} className="aspect-[4/5] bg-paper-2" />)}
             </div>
-            <p className="mt-2 text-center font-meta text-[11px] text-muted">How the cover crops on your profile grid (4:5).</p>
+            <p className="mt-2 text-center font-meta text-[11px] text-muted">{t('How the cover crops on your profile grid (4:5).')}</p>
           </div>
         )}
-        <p className="mt-3 max-w-[320px] text-center font-meta text-[11px] text-muted">Exports at 1080 × 1920 px. Dashed lines mark the area visible on your profile grid.</p>
+        <p className="mt-3 max-w-[320px] text-center font-meta text-[11px] text-muted">{t('Exports at 1080 × 1920 px. Dashed lines mark the area visible on your profile grid.')}</p>
       </div>
       <Card className="h-fit space-y-4">
-        <Field label="Photo">
-          <div className="flex gap-2"><Button icon={<ImagePlus />} onClick={() => setPick(true)}>{c.sourceAssetId ? 'Change photo' : 'Choose photo'}</Button>{!c.sourceAssetId && <Badge tone="honey">No photo yet</Badge>}</div>
+        <Field label={t('Photo')}>
+          <div className="flex gap-2"><Button icon={<ImagePlus />} onClick={() => setPick(true)}>{c.sourceAssetId ? t('Change photo') : t('Choose photo')}</Button>{!c.sourceAssetId && <Badge tone="honey">{t('No photo yet')}</Badge>}</div>
         </Field>
-        <Slider label="Zoom" value={c.zoom} onChange={(v) => set('zoom', v)} min={1} max={2.5} step={0.05} format={(v) => `${v.toFixed(2)}×`} />
-        <Slider label="Horizontal" value={c.offsetX} onChange={(v) => set('offsetX', v)} min={-100} max={100} />
-        <Slider label="Vertical" value={c.offsetY} onChange={(v) => set('offsetY', v)} min={-100} max={100} />
-        <Field label="Headline"><Input value={c.text} onChange={(e) => set('text', e.target.value)} maxLength={60} /></Field>
-        <Field label="Subline"><Input value={c.subtext} onChange={(e) => set('subtext', e.target.value)} placeholder="e.g. 15 minutes · no bake" maxLength={60} /></Field>
+        <Slider label={t('Zoom')} value={c.zoom} onChange={(v) => set('zoom', v)} min={1} max={2.5} step={0.05} format={(v) => `${v.toFixed(2)}×`} />
+        <Slider label={t('Horizontal')} value={c.offsetX} onChange={(v) => set('offsetX', v)} min={-100} max={100} />
+        <Slider label={t('Vertical')} value={c.offsetY} onChange={(v) => set('offsetY', v)} min={-100} max={100} />
+        <Field label={t('Headline')}><Input value={c.text} onChange={(e) => set('text', e.target.value)} maxLength={60} /></Field>
+        <Field label={t('Subline')}><Input value={c.subtext} onChange={(e) => set('subtext', e.target.value)} placeholder={t('e.g. 15 minutes · no bake')} maxLength={60} /></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Font"><Select value={c.font} onChange={(e) => set('font', e.target.value)} options={FONTS} /></Field>
-          <Field label="Text colour"><div className="flex items-center gap-2"><input type="color" value={c.textColor} onChange={(e) => set('textColor', e.target.value)} className="h-9 w-12 cursor-pointer rounded-lg border border-line" aria-label="Text colour" />{brand.colors.slice(0, 4).map((b) => <button key={b.hex} title={b.name} className="size-6 rounded-full border border-line" style={{ background: b.hex }} onClick={() => set('textColor', b.hex)} />)}</div></Field>
+          <Field label={t('Font')}><Select value={c.font} onChange={(e) => set('font', e.target.value)} options={FONTS} /></Field>
+          <Field label={t('Text colour')}><div className="flex items-center gap-2"><input type="color" value={c.textColor} onChange={(e) => set('textColor', e.target.value)} className="h-9 w-12 cursor-pointer rounded-lg border border-line" aria-label={t('Text colour')} />{brand.colors.slice(0, 4).map((b) => <button key={b.hex} title={b.name} className="size-6 rounded-full border border-line" style={{ background: b.hex }} onClick={() => set('textColor', b.hex)} />)}</div></Field>
         </div>
-        <Slider label="Text size" value={c.size} onChange={(v) => set('size', v)} min={60} max={180} />
-        <Field label="Position"><Segmented value={c.position} onChange={(v) => set('position', v)} options={[{ value: 'top', label: 'Top' }, { value: 'center', label: 'Centre' }, { value: 'bottom', label: 'Bottom' }]} /></Field>
-        <Field label="Alignment"><Segmented value={c.align} onChange={(v) => set('align', v)} options={[{ value: 'left', label: 'Left' }, { value: 'center', label: 'Centre' }]} /></Field>
-        <Slider label="Shade" value={c.overlay} onChange={(v) => set('overlay', v)} min={0} max={0.8} step={0.05} format={(v) => `${Math.round(v * 100)}%`} />
-        <Checkbox checked={c.uppercase} onChange={(v) => set('uppercase', v)} label="Uppercase" />
-        <Checkbox checked={handle} onChange={setHandle} label="Show @handle" />
+        <Slider label={t('Text size')} value={c.size} onChange={(v) => set('size', v)} min={60} max={180} />
+        <Field label={t('Position')}><Segmented value={c.position} onChange={(v) => set('position', v)} options={[{ value: 'top', label: t('Top') }, { value: 'center', label: t('Centre') }, { value: 'bottom', label: t('Bottom') }]} /></Field>
+        <Field label={t('Alignment')}><Segmented value={c.align} onChange={(v) => set('align', v)} options={[{ value: 'left', label: t('Left') }, { value: 'center', label: t('Centre') }]} /></Field>
+        <Slider label={t('Shade')} value={c.overlay} onChange={(v) => set('overlay', v)} min={0} max={0.8} step={0.05} format={(v) => `${Math.round(v * 100)}%`} />
+        <Checkbox checked={c.uppercase} onChange={(v) => set('uppercase', v)} label={t('Uppercase')} />
+        <Checkbox checked={handle} onChange={setHandle} label={t('Show @handle')} />
         <div className="flex gap-2 border-t border-line pt-4">
-          <Button icon={<Download />} onClick={download}>Download JPG</Button>
-          {reel && <Button variant="primary" icon={<Save />} loading={busy} onClick={saveToReel}>Save to reel</Button>}
+          <Button icon={<Download />} onClick={download}>{t('Download JPG')}</Button>
+          {reel && <Button variant="primary" icon={<Save />} loading={busy} onClick={saveToReel}>{t('Save to reel')}</Button>}
         </div>
       </Card>
-      <MediaPicker open={pick} onClose={() => setPick(false)} kind="image" uploadCategory="photo" defaults={reel ? { reelId: reel.id, recipeId: reel.recipeId } : undefined} onPick={([a]) => a && set('sourceAssetId', a.id)} title="Cover photo" />
+      <MediaPicker open={pick} onClose={() => setPick(false)} kind="image" uploadCategory="photo" defaults={reel ? { reelId: reel.id, recipeId: reel.recipeId } : undefined} onPick={([a]) => a && set('sourceAssetId', a.id)} title={t('Cover photo')} />
     </div>
   )
 }

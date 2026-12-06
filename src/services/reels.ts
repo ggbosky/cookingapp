@@ -5,6 +5,7 @@ import { storyboardFromShots } from '@/ai/local/reels'
 import { computeFilmingOrder } from '@/lib/filming'
 import { nowIso, uid } from '@/lib/utils'
 import type { ShotDraft } from '@/ai/types'
+import { t } from '@/i18n'
 
 export async function defaultReelSettings(): Promise<ReelSettings> {
   const p = await getSettings('profile')
@@ -49,10 +50,11 @@ export interface CreateReelOptions {
 }
 
 /** Recipe → Reel project with concept, recipe-specific shotlist (+filming order) and storyboard. */
+
 export async function createReelFromRecipe(recipe: Recipe | undefined, opts: CreateReelOptions = {}) {
   const settings = { ...(await defaultReelSettings()), ...opts.settings }
   const reel = await repo.create('reels', {
-    title: opts.title ?? (recipe ? recipe.title : 'Untitled reel'),
+    title: opts.title ?? (recipe ? recipe.title : t('Untitled reel')),
     recipeId: recipe?.id,
     status: opts.status ?? (opts.filmingDate || opts.publishDate ? 'planned' : 'idea'),
     settings,
@@ -70,7 +72,7 @@ export async function createReelFromRecipe(recipe: Recipe | undefined, opts: Cre
       const res = await generateForReel(reel, recipe)
       generatedWith = res.provider
     } catch (e) {
-      warning = e instanceof Error ? e.message : 'Generation failed'
+      warning = e instanceof Error ? e.message : t('Generation failed')
     }
   }
   return { reel: (await repo.get('reels', reel.id))!, generatedWith, warning }

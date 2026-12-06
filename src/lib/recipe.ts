@@ -1,6 +1,7 @@
 import type { Ingredient, PriceEntry, Recipe } from '@/data/schema'
 import { toBase, unitInfo } from './units'
 import { normalize, round, sum } from './utils'
+import { t } from '@/i18n'
 
 export function totalMinutes(r: Pick<Recipe, 'prepMin' | 'cookMin' | 'restMin'>) {
   return (r.prepMin || 0) + (r.cookMin || 0) + (r.restMin || 0)
@@ -71,7 +72,7 @@ export function costBreakdown(r: Recipe, prices: PriceEntry[]) {
 
 export function recipeToText(r: Recipe, units: 'metric' | 'us' = 'metric', fmt?: (q: number | null, u: string) => string) {
   const f = fmt ?? ((q, u) => (q == null ? '' : `${q} ${u}`.trim()))
-  const lines = [r.title, '', `Serves ${r.servings} · Prep ${r.prepMin} min · Cook ${r.cookMin} min`, '', 'INGREDIENTS']
+  const lines = [r.title, '', t('Serves {servings} · Prep {prep} min · Cook {cook} min', { servings: r.servings, prep: r.prepMin, cook: r.cookMin }), '', t('INGREDIENTS')]
   let group: string | undefined
   for (const i of r.ingredients) {
     if (i.group && i.group !== group) {
@@ -80,11 +81,11 @@ export function recipeToText(r: Recipe, units: 'metric' | 'us' = 'metric', fmt?:
     }
     lines.push(`- ${[f(i.quantity, i.unit), i.name].filter(Boolean).join(' ')}${i.note ? ` (${i.note})` : ''}`)
   }
-  lines.push('', 'METHOD')
+  lines.push('', t('METHOD'))
   r.steps.forEach((s, i) => lines.push(`${i + 1}. ${s.text}`))
   if (r.tips.length) {
-    lines.push('', 'TIPS')
-    r.tips.forEach((t) => lines.push(`- ${t}`))
+    lines.push('', t('TIPS'))
+    r.tips.forEach((tt) => lines.push(`- ${tt}`))
   }
   void units
   return lines.join('\n')

@@ -14,6 +14,8 @@ import { ShotlistTab } from './workspace/Shotlist'
 import { FootageTab, HooksTab, OverviewTab, PublishTab, StoryboardTab } from './workspace/Panels'
 import { CaptionPanel } from './publish/CaptionPanel'
 import { CoverCreator } from './publish/CoverCreator'
+import { t } from '@/i18n'
+import { labelize } from '@/lib/utils'
 
 type Tab = 'overview' | 'shotlist' | 'storyboard' | 'hooks' | 'caption' | 'cover' | 'footage' | 'publish'
 
@@ -21,7 +23,7 @@ export default function ReelWorkspace() {
   const { id } = useParams()
   const reel = useRow('reels', id)
   if (reel === undefined) return <PageContainer><div className="h-96 animate-pulse rounded-2xl bg-paper-2" /></PageContainer>
-  if (reel === null) return <PageContainer><EmptyState title="Reel not found" description="It may have been deleted." action={<Link to="/reels"><Button>All reels</Button></Link>} /></PageContainer>
+  if (reel === null) return <PageContainer><EmptyState title={t('Reel not found')} description={t('It may have been deleted.')} action={<Link to="/reels"><Button>{t('All reels')}</Button></Link>} /></PageContainer>
   return <Workspace reel={reel} />
 }
 
@@ -38,15 +40,15 @@ function Workspace({ reel }: { reel: ReelProject }) {
   return (
     <PageContainer wide>
       <div className="mb-5 flex items-center justify-between gap-3">
-        <Link to="/reels" className="inline-flex items-center gap-1.5 font-meta text-[12.5px] font-semibold text-muted hover:text-ink"><ArrowLeft className="size-3.5" /> Reel Director</Link>
+        <Link to="/reels" className="inline-flex items-center gap-1.5 font-meta text-[12.5px] font-semibold text-muted hover:text-ink"><ArrowLeft className="size-3.5" />{' '}{t('Reel Director')}</Link>
         <div className="flex items-center gap-2">
-          <Button variant="primary" icon={<Camera />} onClick={() => nav(`/filming/${reel.id}`)} disabled={!shots.length}>Filming mode</Button>
+          <Button variant="primary" icon={<Camera />} onClick={() => nav(`/filming/${reel.id}`)} disabled={!shots.length}>{t('Filming mode')}</Button>
           <Menu
-            trigger={(p) => <IconButton {...p} label="More"><MoreHorizontal /></IconButton>}
+            trigger={(p) => <IconButton {...p} label={t('More')}><MoreHorizontal /></IconButton>}
             items={[
-              { label: 'Duplicate', icon: <Copy />, onClick: () => attempt(async () => { const c = await duplicateReel(reel); nav(`/reels/${c.id}`) }) },
+              { label: t('Duplicate'), icon: <Copy />, onClick: () => attempt(async () => { const c = await duplicateReel(reel); nav(`/reels/${c.id}`) }) },
               'divider',
-              { label: 'Delete reel', icon: <Trash2 />, danger: true, onClick: async () => { if (await confirmDialog({ title: `Delete “${reel.title}”?`, description: 'The shotlist is deleted too. Footage stays in the Media Library.', confirmLabel: 'Delete', tone: 'danger' })) { await deleteReel(reel.id); toast.success('Reel deleted'); nav('/reels') } } },
+              { label: t('Delete reel'), icon: <Trash2 />, danger: true, onClick: async () => { if (await confirmDialog({ title: t('Delete “{name}”?', { name: reel.title }), description: t('The shotlist is deleted too. Footage stays in the Media Library.'), confirmLabel: t('Delete'), tone: 'danger' })) { await deleteReel(reel.id); toast.success(t('Reel deleted')); nav('/reels') } } },
             ]}
           />
         </div>
@@ -55,14 +57,14 @@ function Workspace({ reel }: { reel: ReelProject }) {
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <Badge tone={STATUS_TONE[reel.status]}>{STATUS_LABEL[reel.status]}</Badge>
           {reel.isDemo && <DemoBadge />}
-          <span className="font-meta text-[12px] text-muted">{reel.settings.targetLengthSec}s · {reel.settings.orientation} · {reel.settings.platform}{reel.filmingDate && reel.status !== 'published' ? ` · filming ${relDay(reel.filmingDate)}` : ''}{st.total ? ` · ${st.done}/${st.total} shots done` : ''}</span>
+          <span className="font-meta text-[12px] text-muted">{reel.settings.targetLengthSec} s · {labelize(reel.settings.orientation)} · {labelize(reel.settings.platform)}{reel.filmingDate && reel.status !== 'published' ? ' · ' + t('filming {date}', { date: relDay(reel.filmingDate) }) : ''}{st.total ? ' · ' + t('{done}/{total} shots done', { done: st.done, total: st.total }) : ''}</span>
         </div>
         <input
           className="display w-full border-0 bg-transparent text-[44px] leading-tight outline-none md:text-[52px]"
           defaultValue={reel.title}
           key={reel.id}
           onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== reel.title) repo.update('reels', reel.id, { title: v }); else e.target.value = reel.title }}
-          aria-label="Reel title"
+          aria-label={t('Reel title')}
         />
       </div>
       <Tabs
@@ -70,14 +72,14 @@ function Workspace({ reel }: { reel: ReelProject }) {
         value={tab}
         onChange={(v) => setParams({ tab: v }, { replace: true })}
         tabs={[
-          { value: 'overview', label: 'Overview' },
-          { value: 'shotlist', label: 'Shotlist', count: shots.length },
-          { value: 'storyboard', label: 'Storyboard' },
-          { value: 'hooks', label: 'Hooks' },
-          { value: 'caption', label: 'Caption' },
-          { value: 'cover', label: 'Cover' },
-          { value: 'footage', label: 'Footage', count: footage },
-          { value: 'publish', label: 'Publish' },
+          { value: 'overview', label: t('Overview') },
+          { value: 'shotlist', label: t('Shotlist'), count: shots.length },
+          { value: 'storyboard', label: t('Storyboard') },
+          { value: 'hooks', label: t('Hooks') },
+          { value: 'caption', label: t('Caption') },
+          { value: 'cover', label: t('Cover') },
+          { value: 'footage', label: t('Footage'), count: footage },
+          { value: 'publish', label: t('Publish') },
         ]}
       />
       {tab === 'overview' && <OverviewTab reel={reel} recipe={recipe} shots={shots} />}

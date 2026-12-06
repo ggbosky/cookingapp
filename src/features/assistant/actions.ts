@@ -5,8 +5,10 @@ import { createReelFromRecipe } from '@/services/reels'
 import { createRecipeFromDraft } from '@/services/recipes'
 import { buildContext, getAI } from '@/ai'
 import { toast } from '@/stores/ui'
+import { t, tn } from '@/i18n'
 
 /** Executes a chat suggestion. Every action is explicit (user clicks) and local. */
+
 export async function runChatAction(a: ChatAction, nav: NavigateFunction) {
   const p = a.payload as Record<string, any>
   switch (a.kind) {
@@ -24,10 +26,10 @@ export async function runChatAction(a: ChatAction, nav: NavigateFunction) {
       return
     case 'create-reel': {
       const recipe = await repo.get('recipes', p.recipeId)
-      if (!recipe) return toast.error('Recipe not found', 'It may have been deleted.')
+      if (!recipe) return toast.error(t('Recipe not found'), t('It may have been deleted.'))
       const res = await createReelFromRecipe(recipe)
-      if (res.warning) toast.warning('Reel created without a shotlist', res.warning)
-      else toast.success('Reel project created', res.generatedWith ? `Concept & shotlist by ${res.generatedWith}` : undefined)
+      if (res.warning) toast.warning(t('Reel created without a shotlist'), res.warning)
+      else toast.success(t('Reel project created'), res.generatedWith ? t('Concept & shotlist by {source}', { source: res.generatedWith }) : undefined)
       nav(`/reels/${res.reel.id}`)
       return
     }
@@ -39,7 +41,7 @@ export async function runChatAction(a: ChatAction, nav: NavigateFunction) {
         await createReelFromRecipe(recipe, { title: it.title, publishDate: it.date, status: 'planned', generate: !!recipe })
         n++
       }
-      toast.success(`${n} reel${n === 1 ? '' : 's'} added to the planner`)
+      toast.success(tn(n, '{n} reel added to the planner', '{n} reels added to the planner'))
       nav('/planner')
       return
     }
@@ -57,6 +59,6 @@ export async function ideaToRecipe(idea: IdeaCard, nav: NavigateFunction) {
     ctx,
   )
   const recipe = await createRecipeFromDraft({ ...draft, title: draft.title || idea.title }, { type: ai.isAI ? 'ai' : 'local-engine' }, true)
-  toast.success('Draft recipe created', 'Check quantities and steps before filming — it is marked “Needs verification”.')
+  toast.success(t('Draft recipe created'), t('Check quantities and steps before filming — it is marked “Needs verification”.'))
   nav(`/recipes/${recipe.id}`)
 }
