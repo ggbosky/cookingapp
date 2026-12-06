@@ -1,6 +1,7 @@
 /** Food knowledge used by the local engine: categories, substitutions, flavour hints. */
 import type { ShoppingCategory } from '@/data/schema'
 import { normalize } from './utils'
+import { findPantryEntry } from './pantry'
 import { t } from '@/i18n'
 
 const CATEGORY_WORDS: Record<ShoppingCategory, string[]> = {
@@ -22,6 +23,8 @@ export function categorizeIngredient(name: string): ShoppingCategory {
   if (/garlic clove|cloves? of garlic/.test(n)) return 'vegetables'
   if (/coconut milk|almond milk|oat milk/.test(n)) return 'dry-goods'
   if (/pistachio cream|pistachio paste|nutella|spread/.test(n)) return 'dry-goods'
+  const known = findPantryEntry(name)
+  if (known && known.category !== 'other') return known.category
   const order: ShoppingCategory[] = ['spices', 'dairy', 'meat', 'bakery', 'fruits', 'vegetables', 'dry-goods']
   for (const cat of order) {
     if (CATEGORY_WORDS[cat].some((w) => n.includes(normalize(w)))) return cat

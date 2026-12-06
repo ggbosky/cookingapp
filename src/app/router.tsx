@@ -25,6 +25,7 @@ const Planner = lazy(() => import('@/features/planner/Planner'))
 const Inspiration = lazy(() => import('@/features/inspiration/Inspiration'))
 const MediaLibrary = lazy(() => import('@/features/media/MediaLibrary'))
 const Shopping = lazy(() => import('@/features/shopping/Shopping'))
+const Pantry = lazy(() => import('@/features/pantry/Pantry'))
 const Analytics = lazy(() => import('@/features/analytics/Analytics'))
 const Experiments = lazy(() => import('@/features/experiments/Experiments'))
 const Collaborations = lazy(() => import('@/features/collaborations/Collaborations'))
@@ -125,6 +126,7 @@ export const router = createHashRouter([
           { path: 'inspiration', element: page(<Inspiration />) },
           { path: 'media', element: page(<MediaLibrary />) },
           { path: 'shopping', element: page(<Shopping />) },
+          { path: 'pantry', element: page(<Pantry />) },
           { path: 'analytics', element: page(<Analytics />) },
           { path: 'experiments', element: page(<Experiments />) },
           { path: 'collaborations', element: page(<Collaborations />) },

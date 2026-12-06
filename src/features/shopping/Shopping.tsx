@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router'
-import { AlertTriangle, BookOpen, Check, Copy, Download, PackagePlus, Plus, Printer, Trash2, Archive } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router'
+import { AlertTriangle, BookOpen, Check, Copy, Download, PackagePlus, Plus, Printer, Refrigerator, Trash2, Archive } from 'lucide-react'
 import { Badge, Button, Card, Checkbox, EmptyState, Field, IconButton, Input, Modal, NumberInput, PageContainer, PageHeader, SearchInput, Select, Tabs } from '@/components/ui'
 import { RecipePicker } from '@/components/shared/pickers'
 import { DemoBadge } from '@/components/shared/badges'
+import { Emoji } from '@/components/shared/Emoji'
+import { ingredientEmoji } from '@/lib/pantry'
 import { repo, useSettings, useTable } from '@/data/store'
 import { SHOPPING_CATEGORIES, type InventoryItem, type Recipe, type ShoppingItem } from '@/data/schema'
 import { categorizeIngredient } from '@/lib/food'
@@ -117,6 +119,7 @@ function Row({ i, fmt, recipes, currency }: { i: ShoppingItem; fmt: (q: number |
   return (
     <li className="group flex items-center gap-3 px-4 py-2.5">
       <Checkbox checked={i.checked} onChange={(v) => repo.update('shopping', i.id, { checked: v })} />
+      <Emoji className={cn('w-6 shrink-0 text-center text-[17px]', i.checked && 'opacity-40')}>{ingredientEmoji(i.name, i.category)}</Emoji>
       <div className="min-w-0 flex-1">
         <div className={cn('text-[14px]', i.checked && 'text-faint line-through')}><span className="num mr-2 font-meta font-semibold text-sage-dark">{fmt(i.quantity, i.unit)}</span>{i.name}{i.isDemo && <DemoBadge className="ml-2" />}</div>
         {(from.length > 0 || i.note) && <div className="truncate font-meta text-[11px] text-muted">{from.join(', ')}{i.note ? ` · ${i.note}` : ''}</div>}
@@ -146,7 +149,10 @@ function Pantry() {
       <div className="mb-5 flex flex-wrap items-center gap-2.5">
         <SearchInput value={q} onChange={setQ} className="w-full md:w-[260px]" />
         <p className="text-[12.5px] text-muted">{t('Stock is subtracted when you add recipes to the shopping list.')}</p>
-        <Button className="ml-auto" variant="primary" icon={<Plus />} onClick={() => setEdit({ unit: 'g' })}>{t('Add item')}</Button>
+        <div className="ml-auto flex gap-2">
+          <Link to="/pantry" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-[13px] font-medium hover:border-line-strong [&_svg]:size-4"><Refrigerator />{t('What can I cook?')}</Link>
+          <Button variant="primary" icon={<Plus />} onClick={() => setEdit({ unit: 'g' })}>{t('Add item')}</Button>
+        </div>
       </div>
       {inv.length === 0 ? <EmptyState icon={<Archive />} title={t('Pantry is empty')} description={t('Track what you have and when it expires — you’ll get a reminder 2 days before.')} action={<Button variant="primary" onClick={() => setEdit({ unit: 'g' })}>{t('Add item')}</Button>} /> : (
         <Card padded={false}>
@@ -155,6 +161,7 @@ function Pantry() {
               const d = i.expiresAt ? daysUntil(i.expiresAt) : undefined
               return (
                 <li key={i.id} className="group flex items-center gap-3 px-4 py-2.5">
+                  <Emoji className="w-6 shrink-0 text-center text-[18px]">{ingredientEmoji(i.name, i.category)}</Emoji>
                   <button className="min-w-0 flex-1 text-left" onClick={() => setEdit(i)}>
                     <div className="text-[14px]"><span className="num mr-2 font-meta font-semibold text-sage-dark">{formatIngredientAmount(i.quantity, i.unit, profile.units)}</span>{i.name}{i.isDemo && <DemoBadge className="ml-2" />}</div>
                     <div className="font-meta text-[11px] text-muted">{labelize(i.category)}{i.note ? ` · ${i.note}` : ''}</div>

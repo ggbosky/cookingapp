@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Calendar, ChefHat, Clapperboard, FlaskConical, Handshake, Image, LayoutDashboard, Lightbulb, Settings, ShoppingBasket, Sparkles, Video } from 'lucide-react'
+import { BarChart3, BookOpen, Calendar, ChefHat, Clapperboard, FlaskConical, Handshake, Image, LayoutDashboard, Lightbulb, Refrigerator, Settings, ShoppingBasket, Sparkles, Video } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { t } from '@/i18n'
 
@@ -12,6 +12,7 @@ export const NAV: NavGroup[] = [
     items: [
       { to: '/assistant', label: t('AI Creative Director'), icon: Sparkles, shortcut: 'G A' },
       { to: '/studio', label: t('Recipe Studio'), icon: ChefHat, shortcut: 'G S' },
+      { to: '/pantry', label: t('What’s at home'), icon: Refrigerator, shortcut: 'G K' },
       { to: '/reels', label: t('Reel Director'), icon: Clapperboard, shortcut: 'G D', match: ['/reels', '/filming'] },
       { to: '/video', label: t('Video Studio'), icon: Video, shortcut: 'G V' },
     ],

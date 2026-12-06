@@ -123,3 +123,11 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Native colour emoji — Apple Color Emoji on iPhone, iPad and Mac. */
+.emoji {
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji Mozilla', sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-variant-emoji: emoji;
+}
