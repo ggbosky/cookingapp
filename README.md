@@ -28,7 +28,7 @@ A personal creative studio for a food creator who makes Instagram Reels and shor
 | Analytics | Manual results from Instagram Insights, charts, breakdowns, honest observations with sample sizes, growth & goals |
 | Experiment Lab | A/B tests linked to recorded results |
 | Collaborations | Deal pipeline, deliverables, invoices (printable), printable media kit |
-| Settings | Profile, preferences, brand kit + writing-style analysis, AI provider, backup/restore/reset, demo data |
+| Settings | Profile, preferences, brand kit + writing-style analysis, AI provider, backup/restore/reset |
 
 ## Development
 
@@ -48,7 +48,7 @@ src/
   app/            router, root error boundary
   components/     ui/ (design-system primitives), shared/ (pickers, media), layout/ (shell, sidebar, palette)
   data/           schema.ts (Zod models + DATA_SCHEMA_VERSION), store.ts (repo + live hooks),
-                  storage/ (StorageAdapter + FileStore), migrations.ts, demo/ (removable sample content)
+                  storage/ (StorageAdapter + FileStore), migrations.ts, demoCleanup.ts (removes sample records from older versions)
   ai/             AIProvider interface; local/ (rule-based engine); anthropic.ts (optional Claude)
   services/       recipes, reels, media, backup — side-effectful operations used by features
   lib/            pure helpers: units, parsing, shopping, filming order, batch planning, analytics
@@ -88,8 +88,17 @@ The app is built to be wrapped later (Tauri or Electron):
 
 - No analytics, cookies or third-party requests at runtime (fonts are bundled).
 - Files you import stay in this browser. Nothing is uploaded unless you use an AI feature with Claude enabled and accepted the data notice; images are sent only if you also allowed it and attached them yourself.
-- Settings → Data & privacy offers JSON/ZIP export, validated restore (merge or replace), demo removal and **Delete all data**.
+- Settings → Data & privacy offers JSON/ZIP export, validated restore (merge or replace) and **Delete all data**.
 
 ## Demo content
 
-New users can start with sample content (recipes, reels, results, a collaboration, inspiration). Every sample record is marked **Demo**, demo analytics are excluded from AI context and recommendations, and everything can be removed in one click. Demo photos come from Wikimedia Commons — see [`public/demo/CREDITS.md`](public/demo/CREDITS.md).
+The app ships without demo content: every number starts at zero and fills from your own records. Sample records left over from older versions (marked `isDemo`) are removed once on start, or from Settings → Data.
+
+## Desktop app (Windows)
+
+`npm run build && npm run desktop` packages the same build as a standalone Windows app (Electron) and zips it to `dist/download/CookflowStudio-Windows-x64.zip`. The deploy workflow does this on every push, so the ZIP is served next to the website and the app shows a **Download for Windows** button.
+
+- `desktop/main.cjs` — the shell: loads the bundled build from a private `app://` scheme, page has no Node access (context isolation + sandbox), only camera/microphone/clipboard/full-screen permissions, external links open in the system browser.
+- Data lives in `%APPDATA%\Cookflow Studio`, separate from the browser version; move it with backup/restore.
+- The `.exe` is not code-signed, so Windows SmartScreen asks once (More info → Run anyway).
+- `npm run desktop -- --platform=linux` builds a Linux variant (used for automated testing).

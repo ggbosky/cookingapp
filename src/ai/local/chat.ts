@@ -1,6 +1,6 @@
 /**
  * Local Creative Director — intent-based, uses ONLY the user's own data plus a
- * clearly-labelled demo idea bank. It never claims to be an AI.
+ * clearly-labelled built-in idea bank. It never claims to be an AI.
  */
 
 import type { ChatAction, IdeaCard, Recipe } from '@/data/schema'
@@ -169,7 +169,7 @@ export function localChat(input: ChatInput, ctx: AIContext): ChatReply {
     }
     lines.push(templated
       ? '\n_' + (ideas.length - templated ? tn(ideas.length - templated, '{n} concept from Cookflow’s built-in idea bank, plus', '{n} concepts from Cookflow’s built-in idea bank, plus') + ' ' : '') + tn(templated, '{n} template combination ({ingredient} × proven short-video formats).', '{n} template combinations ({ingredient} × proven short-video formats).', { ingredient: t(ingAlias ?? '') }) + ' ' + t('Local mode, not AI-generated — turn a card into a recipe draft and test it before filming.') + '_'
-      : '\n_' + t('Concepts below come from Cookflow’s built-in demo idea bank (local mode, not AI-generated). Turn any card into a recipe draft and test it before filming.') + '_')
+      : '\n_' + t('Concepts below come from Cookflow’s built-in idea bank (local mode, not AI-generated). Turn any card into a recipe draft and test it before filming.') + '_')
     if (countM && ideas.length < limit) lines.push('\n' + t('Only {n} matched in local mode. Connect an AI provider in Settings → AI for more variety.', { n: ideas.length }))
     return { content: lines.join('\n'), ideas: ideas.map(idea), actions }
   }

@@ -5,12 +5,10 @@ import { ArrowLeft, ArrowRight, Check, Database, Sparkles } from 'lucide-react'
 import { Button, ChipInput, Field, Input, Segmented, Textarea, ToggleChips } from '@/components/ui'
 import { saveSettings, useSettings } from '@/data/store'
 import { PLATFORMS, RECIPE_CATEGORIES, VISUAL_STYLES, type UserProfile } from '@/data/schema'
-import { seedDemo } from '@/data/demo/seed'
 import { requestPersistentStorage } from '@/data/storage/files'
 import { Logo } from '@/components/layout/Sidebar'
 import { cn, labelize } from '@/lib/utils'
 import { toast } from '@/stores/ui'
-import { staticUrl } from '@/data/storage/files'
 import { t, lang, setLang, LANGUAGES } from '@/i18n'
 
 export const STYLE_INFO: Record<string, { desc: string; swatch: string[] }> = {
@@ -33,14 +31,13 @@ export default function Onboarding() {
   const [busy, setBusy] = useState(false)
   const set = <K extends keyof UserProfile>(k: K, v: UserProfile[K]) => setP((x) => ({ ...x, [k]: v }))
 
-  const finish = async (withDemo: boolean) => {
+  const finish = async (restore: boolean) => {
     setBusy(true)
     try {
-      if (withDemo) await seedDemo()
       await saveSettings('profile', { ...p, onboardingCompleted: true })
       requestPersistentStorage().catch(() => {})
-      toast.success(withDemo ? t('Studio ready — demo content added') : t('Studio ready'), withDemo ? t('Demo items are marked “Demo” and can be removed in Settings → Data.') : undefined)
-      nav('/', { replace: true })
+      toast.success(t('Studio ready'), restore ? t('Choose your backup file under Restore.') : undefined)
+      nav(restore ? '/settings?tab=data' : '/', { replace: true })
     } catch (e) {
       toast.error(t('Setup could not finish'), String((e as Error)?.message ?? e))
     } finally {
@@ -152,18 +149,18 @@ export default function Onboarding() {
       title: t('How would you like to start?'),
       body: (
         <div className="grid gap-3 md:grid-cols-2">
-          <button disabled={busy} onClick={() => finish(true)} className="group overflow-hidden rounded-[16px] border border-line bg-white text-left transition-all hover:border-ink hover:shadow-[var(--shadow-lift)]">
-            <img src={staticUrl('demo/tiramisu.jpg')} alt="" className="h-32 w-full object-cover" onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} />
-            <div className="p-4">
-              <div className="flex items-center gap-2 font-meta text-[14px] font-bold"><Sparkles className="size-4 text-sage" />{' '}{t('Explore with demo content')}</div>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{t('8 recipes, reels with shotlists, a plan and sample results. Everything is labelled “Demo” and can be removed in one click.')}</p>
-            </div>
-          </button>
-          <button disabled={busy} onClick={() => finish(false)} className="rounded-[16px] border border-line bg-white p-4 text-left transition-all hover:border-ink hover:shadow-[var(--shadow-lift)]">
-            <div className="flex h-32 items-center justify-center rounded-xl bg-paper-2"><Database className="size-8 text-faint" /></div>
+          <button disabled={busy} onClick={() => finish(false)} className="rounded-[16px] border border-ink bg-white p-4 text-left transition-all hover:shadow-[var(--shadow-lift)]">
+            <div className="flex h-32 items-center justify-center rounded-xl bg-paper-2"><Sparkles className="size-8 text-sage" /></div>
             <div className="pt-4">
               <div className="font-meta text-[14px] font-bold">{t('Start with a clean studio')}</div>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{t('Empty workspace — add your own recipes, footage and plans. You can load demo content later in Settings.')}</p>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{t('Everything starts at zero — add your own recipes, footage, plans and results.')}</p>
+            </div>
+          </button>
+          <button disabled={busy} onClick={() => finish(true)} className="rounded-[16px] border border-line bg-white p-4 text-left transition-all hover:border-ink hover:shadow-[var(--shadow-lift)]">
+            <div className="flex h-32 items-center justify-center rounded-xl bg-paper-2"><Database className="size-8 text-faint" /></div>
+            <div className="pt-4">
+              <div className="font-meta text-[14px] font-bold">{t('Restore from a backup')}</div>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{t('Moving from the browser to the desktop app (or another computer)? Export a backup there and restore it here.')}</p>
             </div>
           </button>
         </div>

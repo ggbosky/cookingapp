@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { AlertTriangle, Download, FileArchive, FileJson, MonitorSmartphone, RotateCcw, Sparkles, Trash2, Upload } from 'lucide-react'
+import { AlertTriangle, Download, FileArchive, FileJson, MonitorSmartphone, Sparkles, Trash2, Upload } from 'lucide-react'
 import { Badge, Button, Card, Field, Input, KeyValue, Modal, Section, Segmented } from '@/components/ui'
 import { saveSettings, storage, useSettings, useTable } from '@/data/store'
 import { DATA_SCHEMA_VERSION, TABLE_NAMES, type TableName } from '@/data/schema'
 import { fileStore, requestPersistentStorage } from '@/data/storage/files'
 import { applyBackup, exportJSON, exportZip, readBackup, resetAll, validateBackup, type ImportReport, type ParsedBackup } from '@/services/backup'
-import { countDemo, removeDemo, seedDemo } from '@/data/demo/seed'
+import { countDemo, removeDemo } from '@/data/demoCleanup'
 import { downloadBlob, formatNumber, labelize } from '@/lib/utils'
 import { ago, fmtDate } from '@/lib/dates'
 import { confirmDialog, toast } from '@/stores/ui'
@@ -105,17 +105,15 @@ export function DataTab() {
         <Button icon={<Upload />} onClick={() => fileRef.current?.click()} loading={busy === 'Reading backup'}>{t('Choose backup file…')}</Button>
       </Section>
 
-      <Section title={t('Demo content')}>
-        <Card className="flex flex-wrap items-center gap-3">
-          <Sparkles className="size-5 text-sage" />
-          <div className="flex-1 text-[13px]">{demo ? tr('{count} demo records (sample recipes, reels, results and photos marked “Demo”).', { count: <b>{demo}</b> }) : t('No demo content loaded.')}</div>
-          {demo ? (
+      {demo ? (
+        <Section title={t('Sample content')}>
+          <Card className="flex flex-wrap items-center gap-3">
+            <Sparkles className="size-5 text-sage" />
+            <div className="flex-1 text-[13px]">{tr('{count} sample records from an older version or backup (marked “Demo”).', { count: <b>{demo}</b> })}</div>
             <Button icon={<Trash2 />} onClick={async () => { if (await confirmDialog({ title: t('Remove all demo content?'), description: t('Your own records stay. Links from your records to demo items are cleared.'), confirmLabel: t('Remove demo'), tone: 'danger' })) await run('Remove demo', async () => { await removeDemo(); await refresh(); toast.success(t('Demo content removed')) }) }}>{t('Remove demo')}</Button>
-          ) : (
-            <Button icon={<RotateCcw />} onClick={() => run('Load demo', async () => { await seedDemo(); await refresh(); toast.success(t('Demo content loaded')) })}>{t('Load demo')}</Button>
-          )}
-        </Card>
-      </Section>
+          </Card>
+        </Section>
+      ) : null}
 
       <Section title={t('Delete everything')}>
         <Card className="flex flex-wrap items-center gap-3 !border-rose/30">

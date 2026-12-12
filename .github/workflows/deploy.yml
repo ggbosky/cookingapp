@@ -24,10 +24,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+        env:
+          # the desktop package downloads its own Windows runtime; the Linux one is not needed
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
       - run: npm run build
         env:
           # Optional: set an absolute base path (e.g. /cookingapp/). Relative './' works everywhere by default.
           VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH }}
+      - name: Windows desktop app (ZIP)
+        run: npm run desktop
       - name: Custom domain (optional)
         if: ${{ vars.CUSTOM_DOMAIN != '' }}
         run: echo "${{ vars.CUSTOM_DOMAIN }}" > dist/CNAME

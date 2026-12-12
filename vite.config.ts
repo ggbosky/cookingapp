@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -14,13 +15,14 @@ const base = process.env.VITE_BASE_PATH || './'
 
 export default defineConfig({
   base,
+  define: { __APP_VERSION__: JSON.stringify(JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version) },
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: 'auto',
-      includeAssets: ['favicon.svg', 'demo/*.jpg'],
+      injectRegister: false, // registered in src/main.tsx (skipped inside the desktop app)
+      includeAssets: ['favicon.svg'],
       manifest: {
         name: 'Cookflow Studio',
         short_name: 'Cookflow',

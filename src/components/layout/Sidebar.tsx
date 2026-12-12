@@ -1,11 +1,12 @@
 import { NavLink, useLocation } from 'react-router'
 import { motion } from 'motion/react'
-import { PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
+import { Download, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
 import { saveSettings, useSettings } from '@/data/store'
 import { useAssetUrl } from '@/components/shared/media'
 import { Avatar, Kbd } from '@/components/ui'
 import { useUI } from '@/stores/ui'
 import { cn } from '@/lib/utils'
+import { useDesktopBuild } from '@/lib/desktop'
 import { NAV } from './nav'
 import { NotificationsButton } from './Topbar'
 import { t } from '@/i18n'
@@ -95,6 +96,7 @@ export function Sidebar() {
       <div className={cn('scrollbar-none min-h-0 flex-1 overflow-y-auto pb-4', collapsed ? 'px-2' : 'px-3')}>
         <SidebarNav collapsed={collapsed} />
       </div>
+      <DesktopDownload collapsed={collapsed} />
       <div className={cn('border-t border-line p-3', collapsed && 'flex flex-col items-center gap-2 px-2')}>
         {collapsed ? (
           <>
@@ -115,5 +117,23 @@ export function Sidebar() {
         )}
       </div>
     </aside>
+  )
+}
+
+/** “Download for Windows” — only when a desktop build is actually published next to the site. */
+function DesktopDownload({ collapsed }: { collapsed?: boolean }) {
+  const build = useDesktopBuild()
+  if (!build) return null
+  return (
+    <div className={cn('pb-2', collapsed ? 'flex justify-center px-2' : 'px-3')}>
+      <NavLink
+        to="/settings?tab=about"
+        title={t('Download for Windows')}
+        className={cn('flex items-center gap-2.5 rounded-[10px] text-[13px] text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink', collapsed ? 'p-2' : 'px-2.5 py-2')}
+      >
+        <Download className="size-4 shrink-0" />
+        {!collapsed && <span className="truncate">{t('Download for Windows')}</span>}
+      </NavLink>
+    </div>
   )
 }
