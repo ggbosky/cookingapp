@@ -97,13 +97,13 @@ export default function Dashboard() {
             <span className="text-muted">{tagline}</span>
           </h1>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 md:shrink-0 md:flex-nowrap">
           {desktop && (
             <a href={desktop.url} download={desktop.file} title={t('Desktop app for Windows · {size} MB', { size: Math.round((desktop.size ?? 0) / 1024 / 1024) })} className="flex h-10 items-center gap-2 rounded-full bg-ink px-4 font-meta text-[13px] font-semibold text-paper transition hover:bg-ink/90">
               <Download className="size-4" /> {t('Download for PC')}
             </a>
           )}
-          <button onClick={() => setPalette(true)} className="flex h-10 w-[260px] items-center gap-2 rounded-full border border-line bg-white px-4 text-[13px] text-muted transition-colors hover:border-line-strong">
+          <button onClick={() => setPalette(true)} className={cn('h-10 w-[260px] items-center gap-2 rounded-full border border-line bg-white px-4 text-[13px] text-muted transition-colors hover:border-line-strong', desktop ? 'hidden 2xl:flex' : 'flex')}>
             <Search className="size-4" /> <span className="flex-1 text-left">{t('Search recipes, reels…')}</span> <Kbd>⌘K</Kbd>
           </button>
           <Link to="/settings" className="relative flex size-10 items-center justify-center rounded-full border border-line bg-white text-ink-2 hover:border-line-strong" aria-label={`${notifications.length} notifications`} title={t('Notifications are listed below')}>
