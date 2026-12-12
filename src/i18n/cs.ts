@@ -2840,6 +2840,8 @@ export const cs: Record<string, Entry> = {
   "Item {id} was dropped on {over}.": "Položka {id} byla puštěna na {over}.",
   "Item {id} was dropped.": "Položka {id} byla puštěna.",
   "Dragging was cancelled. Item {id} was returned.": "Přetahování zrušeno. Položka {id} se vrátila zpět.",
+  "Desktop app for Windows · {size} MB": "Aplikace pro Windows · {size} MB",
+  "Download for PC": "Stáhnout do PC",
   "Choose your backup file under Restore.": "V sekci Obnovit vyber soubor se zálohou.",
   "Everything starts at zero — add your own recipes, footage, plans and results.": "Všechno začíná od nuly — přidej vlastní recepty, záběry, plány a výsledky.",
   "Restore from a backup": "Obnovit ze zálohy",

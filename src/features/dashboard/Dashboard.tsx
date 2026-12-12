@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { motion } from 'motion/react'
-import { ArrowRight, Bell, BookOpen, Camera, CalendarDays, Clapperboard, Lightbulb, Plus, Search, ShoppingBasket, Sparkles, TrendingUp, Video } from 'lucide-react'
+import { ArrowRight, Bell, BookOpen, Download, Camera, CalendarDays, Clapperboard, Lightbulb, Plus, Search, ShoppingBasket, Sparkles, TrendingUp, Video } from 'lucide-react'
 import { Badge, Button, Card, PageContainer, Section, EmptyState, Kbd } from '@/components/ui'
 import { DemoBadge } from '@/components/shared/badges'
 import { RecipeCover } from '@/components/shared/pickers'
@@ -12,6 +12,7 @@ import { compact, labelize, pct, cn } from '@/lib/utils'
 import { engagementRate, totals } from '@/lib/analytics'
 import { setupChanges, shotlistStats, sortFilming } from '@/lib/filming'
 import { useUI } from '@/stores/ui'
+import { useDesktopBuild } from '@/lib/desktop'
 import type { ReelProject } from '@/data/schema'
 import { STATUS_TONE } from '@/features/reels/status'
 import { t, tn, tr } from '@/i18n'
@@ -75,6 +76,7 @@ export default function Dashboard() {
   }, [recipes, reels])
 
   const hello = greeting(now)
+  const desktop = useDesktopBuild()
   const tagline = filmingToday.length ? t('Your kitchen is your studio.') : t('Let’s create something delicious.')
 
   const quick = [
@@ -95,7 +97,12 @@ export default function Dashboard() {
             <span className="text-muted">{tagline}</span>
           </h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {desktop && (
+            <a href={desktop.url} download={desktop.file} title={t('Desktop app for Windows · {size} MB', { size: Math.round((desktop.size ?? 0) / 1024 / 1024) })} className="flex h-10 items-center gap-2 rounded-full bg-ink px-4 font-meta text-[13px] font-semibold text-paper transition hover:bg-ink/90">
+              <Download className="size-4" /> {t('Download for PC')}
+            </a>
+          )}
           <button onClick={() => setPalette(true)} className="flex h-10 w-[260px] items-center gap-2 rounded-full border border-line bg-white px-4 text-[13px] text-muted transition-colors hover:border-line-strong">
             <Search className="size-4" /> <span className="flex-1 text-left">{t('Search recipes, reels…')}</span> <Kbd>⌘K</Kbd>
           </button>

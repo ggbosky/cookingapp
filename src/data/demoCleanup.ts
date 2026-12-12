@@ -32,9 +32,8 @@ export async function removeDemo() {
   await storage.setMeta('demoSeeded', false)
 }
 
-/** One-time clean-up for people who loaded demo content in an earlier version. */
+/** Runs on every start: sample records from an earlier version never stay in the production app. */
 export async function purgeDemoOnce() {
-  if (await storage.getMeta('demoPurged')) return
   if ((await countDemo()) > 0) await removeDemo()
   await storage.setMeta('demoPurged', true)
 }

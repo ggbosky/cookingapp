@@ -41,6 +41,10 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff,woff2}'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: 'index.html',
+        // a new release takes over right away instead of waiting for every tab to close
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
       },
     }),
   ],
